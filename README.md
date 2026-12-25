@@ -148,7 +148,7 @@ Ideas and bug reports are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first
 
 ## AI-assisted
 
-I did not build this alone, and I would rather say so. The idea, the rules of the debate, the room layout and the product decisions are mine. The code, the tests and the documentation were written with AI, mainly Claude Code, under my direction. AI agents also reviewed the project for security, and the problems they found were fixed before publishing.
+I did not build this alone. The idea, the rules of the debate, the room layout and the product decisions are mine. The code, the tests and the documentation were written with AI, mainly Claude Code, under my direction. AI agents also reviewed the project for security, and the problems they found were fixed before publishing.
 
 ## License
 

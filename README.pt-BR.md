@@ -152,7 +152,7 @@ Ideias e relatos de erro são bem-vindos. Leia antes o [CONTRIBUTING.md](CONTRIB
 
 ## Feito com ajuda de IA
 
-Não fiz este projeto sozinho e prefiro deixar isso claro. A ideia, as regras do debate, o desenho da sala e as decisões de produto são minhas. O código, os testes e a documentação foram escritos com IA, principalmente o Claude Code, sob a minha direção. Agentes de IA também revisaram a segurança, e os problemas que eles acharam foram corrigidos antes da publicação.
+Não fiz este projeto sozinho. A ideia, as regras do debate, o desenho da sala e as decisões de produto são minhas. O código, os testes e a documentação foram escritos com IA, principalmente o Claude Code, sob a minha direção. Agentes de IA também revisaram a segurança do projeto, e os problemas que eles acharam foram corrigidos antes da publicação.
 
 ## Licença
 
