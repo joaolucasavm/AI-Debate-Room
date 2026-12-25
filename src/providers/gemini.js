@@ -3,7 +3,7 @@
 
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { locate, run, cleanEnv, createRunner, explain, parseLine, assertChoice, ProviderError } from './spawn.js';
+import { locate, run, cleanEnv, createRunner, explain, parseLine, assertChoice, assertServed, ProviderError } from './spawn.js';
 
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
 const OLDEST = [1, 2, 16]; // older versions could lose the answer when the output was redirected
@@ -18,7 +18,7 @@ function inTurn(job) {
 }
 
 export function parseModels(stdout) {
-  const rows = stdout.split(/\r?\n/).map((l) => /^\s*([a-z0-9][\w.-]*)(?:\s{2,}|\t|\s*$)(.*)$/.exec(l)).filter((m) => m && /\d|-/.test(m[1]));
+  const rows = stdout.split(/\r?\n/).map((l) => /^\s*([a-z0-9][\w.-]*)(?:\s{2,}|\t|\s*$)(.*)$/.exec(l)).filter((m) => m && /^gemini-/.test(m[1])); // Antigravity also offers other brands; this seat is Gemini only
   return rows.map(([, id, label]) => {
     const fixed = EFFORTS.find((e) => id.endsWith(`-${e}`)); // e.g. gemini-4-neon-medium
     return { id, label: label.trim() || id, efforts: fixed ? [fixed] : EFFORTS, effort: fixed ?? 'high' };
@@ -103,12 +103,14 @@ export function createGemini({ key = null } = {}) {
     const activity = [];
     let id = sessionId;
     let result = null;
+    let served = null;
     onStatus('thinking');
     const { stderr, stdout } = await runner.run(file, args, {
       cwd: workspace, env: env(), stdin: `${JSON.stringify({ event: 'user', message: { content } })}\n`,
       onLine(line) {
         const e = parseLine(line);
         if (!e) return;
+        if (e.event === 'init') served = e.init?.model ?? null;
         if (e.conversation_id) id = e.conversation_id;
         if (e.event === 'result') { result = e.result; id = result?.conversation_id ?? id; }
         const step = e.event === 'step_update' ? e.step_update : null;
@@ -128,10 +130,11 @@ export function createGemini({ key = null } = {}) {
     });
     // A refused tool can still end with exit code 0, so the status decides.
     if (result?.status !== 'SUCCESS') throw explain([result?.error?.message ?? result?.error, stderr.trim()].filter(Boolean).join('\n') || stdout);
+    if (served) assertServed(model, [served]);
     const streamed = [...steps.values()].join('\n\n').trim();
     const response = (result.response ?? '').trim();
     const full = !response || streamed.includes(response) ? streamed : response;
     if (!full) throw new ProviderError('error', stderr.trim() || 'Antigravity ended without an answer.');
-    return { text: full, sessionId: id, activity };
+    return { text: full, sessionId: id, activity, model: served };
   }
 }

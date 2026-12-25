@@ -81,7 +81,7 @@ test('pause, resume, stop, step in, close and reopen', async (t) => {
 
 test('settings: themes, encrypted keys, missing CLIs explained', async (t) => {
   const { page, dir, problems } = await open(t, []);
-  await page.waitForFunction(() => [...document.querySelectorAll('.ready')].every((n) => n.textContent && !/Checking/.test(n.textContent)));
+  await page.waitForFunction(() => document.querySelectorAll('.ready').length === 3 && [...document.querySelectorAll('.ready')].every((n) => n.textContent && !/Checking/.test(n.textContent)));
   assert.match(await page.locator('.ready').first().textContent(), /Not installed/);
   await page.click('#startButton');
   assert.equal(await page.textContent('#startProblem'), 'Write the case first.');

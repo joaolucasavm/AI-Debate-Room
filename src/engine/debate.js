@@ -187,7 +187,7 @@ export class Debate {
       const reply = await this.#ask(side, s.prompts.participant, text, s.sessions[side]);
       s.sessions[side] = reply.sessionId;
       p = {
-        text: reply.text, activity: reply.activity ?? [], corrections: [], cut, early,
+        text: reply.text, activity: reply.activity ?? [], model: reply.model ?? null, corrections: [], cut, early,
         sent: reply.sent ?? (opening ? `${s.prompts.participant}\n\n${text}` : text),
       };
       s.partial[side] = p;
@@ -198,7 +198,7 @@ export class Debate {
 
     const m = this.#push({
       from: side, opening, text: p.text, sent: p.sent, corrections: p.corrections,
-      activity: p.activity, notices, block, events: [], version: null,
+      activity: p.activity, model: p.model ?? null, notices, block, events: [], version: null,
     });
     s.partial[side] = null;
     if (opening) s.early[side] = p.early;
@@ -341,7 +341,7 @@ export class Debate {
   async #judge(text, check) {
     const s = this.s;
     let reply = await this.#ask('judge', s.prompts.judge, text, null);
-    const p = { text: reply.text, sent: reply.sent ?? `${s.prompts.judge}\n\n${text}`, corrections: [], activity: reply.activity ?? [] };
+    const p = { text: reply.text, sent: reply.sent ?? `${s.prompts.judge}\n\n${text}`, corrections: [], activity: reply.activity ?? [], model: reply.model ?? null };
     let askedBlock = false;
     let askedRules = false;
     for (;;) {

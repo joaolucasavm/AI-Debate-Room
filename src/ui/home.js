@@ -115,7 +115,9 @@ export function draw(who) {
     if (id === 'claude') seat.model.append(new Option(T.otherModel, CUSTOM));
     if (!seat.model.options.length) seat.model.append(new Option(T.noModels, ''));
     const wanted = seat.wanted.model;
-    if (wanted && list.some((m) => m.id === wanted)) seat.model.value = wanted;
+    // Older choices were names such as "opus", which meant the latest version.
+    const same = wanted && (list.find((m) => m.id === wanted) ?? (id === 'claude' && !/\d/.test(wanted) && list.find((m) => m.id.includes(`-${wanted}-`))));
+    if (same) seat.model.value = same.id;
     else if (wanted && id === 'claude') { seat.model.value = CUSTOM; seat.custom.value = wanted; }
   }
   seat.model.disabled = !list?.length;

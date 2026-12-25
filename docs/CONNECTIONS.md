@@ -117,7 +117,8 @@ For Gemini, running it without `--api-key` uses your Google login directly.
 
 - Windows only. Tested on Windows 11.
 - Gemini runs one call at a time. With Gemini on both sides, the openings come one after the other, still blind.
-- The model list for Claude is fixed in the app: `opus`, `fable`, `sonnet` and `haiku`. For anything else, choose **Other model...** and type the full name. Codex and Gemini lists come from their CLIs.
+- The list of Claude models is fixed in the app, with exact versions such as Opus 5.6 or Sonnet 5.5. For anything else, choose **Other model...** and type the full name. Some models may need usage credits on your plan. Codex and Gemini lists come from their CLIs.
+- Claude Code reports which model answered and Antigravity which one it started. If it is not the one you chose, the app pauses instead of using the answer. Codex reports nothing, so the app can only show what it asked for. **View raw** shows this for every message.
 - CLIs change. An update can rename a flag and break a connection until the adapter in `src/providers/` is fixed.
 - One debate at a time.
 
@@ -134,6 +135,7 @@ When something fails in a debate, the session pauses and a card explains why. No
 | **Connection lost** | The AI could not be reached | Check the internet, a VPN or a proxy, then **Retry** |
 | **App not found** | The CLI is not on the `PATH`, or Antigravity is too old | Install or update it. If you just did, restart AI Debate Room and open the debate from **Past sessions** |
 | **Confirmation needed** | Gemini by subscription was not confirmed | In **Settings**, click **Test connection** under Gemini and accept the notice, or switch to an API key |
+| **Another model answered** | The CLI used a model you did not choose | **Retry**, or start a new debate with another model |
 | **Unreadable answer** | A side did not end with a valid block, even after being asked again | **Retry** asks for the block again and keeps the message. If it keeps happening, try a stronger model or restore the default prompts, in a new debate |
 | **Unreadable ruling** | The judge gave an invalid block or quoted something nobody wrote | **Retry** runs the judge again |
 | **Something went wrong** | Any other error from the CLI | Read **Details**. An unknown option usually means the CLI is outdated. See also the path problem below |

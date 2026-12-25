@@ -1,10 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { locate, run, cleanEnv, createRunner, explain, parseLine, assertChoice, ProviderError } from './spawn.js';
+import { locate, run, cleanEnv, createRunner, explain, parseLine, assertChoice, assertServed, ProviderError } from './spawn.js';
 
 const TOOLS = 'Read,Grep,Glob,WebSearch,WebFetch'; // no editing, no commands
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
+// Exact versions, so the choice never moves to another model by itself. Source: Anthropic's model status page.
+const MODELS = ['opus-5-6', 'opus-5-5', 'opus-5', 'opus-4-8', 'opus-4-7', 'opus-4-6', 'sonnet-5-6', 'sonnet-5-5', 'sonnet-5', 'sonnet-4-6',
+  'haiku-5-5', 'haiku-4-5', 'fable-5-2', 'fable-5-1', 'fable-5'];
+const label = (m) => m.replace(/^(\w)(\w+)-(\d+)(?:-(\d+))?$/, (_, a, b, x, y) => `${a.toUpperCase()}${b} ${x}${y ? `.${y}` : ''}`);
 const STATUS = { WebSearch: 'searching', WebFetch: 'searching', Read: 'reading', Grep: 'reading', Glob: 'reading' };
 
 export function createClaude({ key = null } = {}) {
@@ -24,7 +28,7 @@ export function createClaude({ key = null } = {}) {
     },
 
     async models() {
-      return ['opus', 'fable', 'sonnet', 'haiku'].map((id) => ({ id, label: id, efforts: EFFORTS, effort: 'high' }));
+      return MODELS.map((m) => ({ id: `claude-${m}`, label: label(m), efforts: EFFORTS, effort: 'high' }));
     },
 
     /** `dir` is the session folder; the CLI works in its `workspace` subfolder, away from the transcript. */
@@ -43,6 +47,7 @@ export function createClaude({ key = null } = {}) {
 
       const texts = [];
       const activity = [];
+      const served = new Set();
       let result = null;
       onStatus('thinking');
       const { code, stderr, stdout } = await runner.run(file, args, {
@@ -51,6 +56,7 @@ export function createClaude({ key = null } = {}) {
           const e = parseLine(line);
           if (e?.type === 'result') result = e;
           if (e?.type !== 'assistant' || e.parent_tool_use_id) return;
+          if (e.message?.model && e.message.model !== '<synthetic>') served.add(e.message.model);
           for (const c of e.message?.content ?? []) {
             if (c.type === 'text' && c.text.trim()) { texts.push(c.text); onStatus('thinking'); }
             if (c.type === 'tool_use') {
@@ -62,9 +68,10 @@ export function createClaude({ key = null } = {}) {
         },
       });
       if (!result || result.is_error || code !== 0) throw explain(result?.result || result?.errors?.join('\n') || stderr || stdout);
+      assertServed(model, served);
       const full = texts.join('\n\n') || result.result;
       if (!full?.trim()) throw new ProviderError('error', 'Claude Code ended without an answer.');
-      return { text: full, sessionId: result.session_id ?? id, activity };
+      return { text: full, sessionId: result.session_id ?? id, activity, model: [...served].join(', ') || null };
     },
 
     cancel: runner.cancel,

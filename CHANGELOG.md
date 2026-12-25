@@ -2,6 +2,17 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org).
 
+## [1.0.1] - 2026-12-25
+
+### Added
+
+- Exact Claude versions in the model list, instead of names such as "opus"
+- The app pauses when the CLI reports a model you did not choose, and **View raw** shows which one answered
+
+### Fixed
+
+- The Gemini list no longer shows models of other brands that Antigravity offers
+
 ## [1.0.0] - 2026-12-25
 
 First version.

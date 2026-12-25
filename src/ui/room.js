@@ -376,6 +376,7 @@ function showRaw(m) {
   part(m.from === 'user' ? T.user : T.rawReceived, m.text);
   for (const c of m.corrections ?? []) { part(T.rawCorrectionSent, c.sent); part(T.rawCorrectionReply, c.reply); }
   if (m.notices?.length) part(T.rawNotes, deliveredText({ ...m, text: '', corrections: [] }).trim());
+  if (m.from !== 'user') part(T.rawModel, m.model ?? T.rawModelUnknown(state.config[m.from].model));
   if (m.from !== 'user') part(T.rawTools, m.activity?.length ? m.activity.map((a) => `${a.tool}: ${a.detail}`).join('\n') : T.rawNoTools);
   part(T.rawSent, m.sent ?? T.rawNothingSent);
   $('rawBody').replaceChildren(...parts);

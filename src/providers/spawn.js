@@ -106,7 +106,7 @@ export function explain(text, fallback = 'error') {
   const t = redact(text);
   const kinds = [
     ['auth', /not logged in|log ?in again|please run \/login|authentication|unauthori[sz]ed|invalid api key|invalid x-api-key|oauth token|\b401\b|sign in/i],
-    ['limit', /usage limit|hit your (?:\w+ )?limit|limit reached|rate.?limit|quota|exhausted|too many requests|\b429\b|credit balance|billing|overloaded|\b529\b/i],
+    ['limit', /usage limit|usage credits|hit your (?:\w+ )?limit|limit reached|rate.?limit|quota|exhausted|too many requests|\b429\b|credit balance|billing|overloaded|\b529\b/i],
     ['network', /enotfound|econnrefused|econnreset|etimedout|eai_again|network|dns|unable to connect|connection (?:error|refused|reset)|failed to connect|stream disconnected|offline/i],
   ];
   const kind = kinds.find(([, re]) => re.test(t))?.[0] ?? fallback;
@@ -130,6 +130,15 @@ export function createRunner() {
 }
 
 export const parseLine = (line) => { try { return JSON.parse(line); } catch { return null; } };
+
+/** Stops when the CLI says that another model answered. A version date at the end does not count. */
+export function assertServed(wanted, served) {
+  const plain = (m) => m.replace(/\[.*\]$/, '').replace(/-\d{8}$/, '');
+  for (const m of served) {
+    const alias = !/\d/.test(wanted) && m.includes(`-${wanted}-`); // "opus" is the latest Opus
+    if (plain(m) !== plain(wanted) && !alias) throw new ProviderError('model', `You chose ${wanted}, but ${m} answered.`);
+  }
+}
 
 export const MODEL_NAME = /^[A-Za-z0-9][\w.:/@[\]-]*$/;
 

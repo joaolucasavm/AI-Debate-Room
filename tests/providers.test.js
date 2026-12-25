@@ -151,6 +151,24 @@ test('gemini: one call at a time, even on both sides', async () => {
   assert.ok(two.at - one.at >= 400, 'the second starts after the first ends');
 });
 
+test('the model that answered must be the one chosen', async () => {
+  const from = (model) => [{ type: 'assistant', message: { model, content: [{ type: 'text', text: 'ok' }] } }, { type: 'result', is_error: false, session_id: 'c' }];
+  const ask = async (chosen, served) => { answers([{ name: 'claude', when: ['-p'], stdout: from(served) }]); return createClaude().send({ ...base, model: chosen }); };
+  assert.equal((await ask('claude-sonnet-5-5', 'claude-sonnet-5-5')).model, 'claude-sonnet-5-5');
+  assert.equal((await ask('claude-haiku-4-5', 'claude-haiku-4-5-20251001')).model, 'claude-haiku-4-5-20251001');
+  assert.equal((await ask('opus', 'claude-opus-5-6')).model, 'claude-opus-5-6');
+  await assert.rejects(ask('claude-sonnet-5-5', 'claude-sonnet-5-6'), { kind: 'model' });
+  await assert.rejects(ask('claude-opus-5', 'claude-opus-5-6'), { kind: 'model' });
+  answers([{ name: 'agy', when: ['--mode'], stdout: [{ event: 'init', init: { model: 'claude-opus-5-5-high' } }, ...geminiOk.slice(1)] }]);
+  await assert.rejects(createGemini().send({ ...base, model: 'gemini-x' }), { kind: 'model' });
+});
+
+test('each list shows exact versions of its own brand', async () => {
+  const claude = await createClaude().models();
+  assert.ok(claude.some((m) => m.label === 'Sonnet 5.5') && claude.every((m) => /^claude-\w+-\d/.test(m.id)));
+  assert.deepEqual(parseModels('gemini-x-low  X\nclaude-opus-5-5-high  Opus\n').map((m) => m.id), ['gemini-x-low']);
+});
+
 test('keys: each AI gets only its own, and a subscription gets none', async () => {
   Object.assign(process.env, { ANTHROPIC_API_KEY: 'env-a', CODEX_API_KEY: 'env-c', OPENAI_API_KEY: 'env-o', GEMINI_API_KEY: 'env-g' });
   try {

@@ -109,8 +109,8 @@ const api = {
     const pick = last ?? { model: list[0].id, effort: list[0].efforts.includes('low') ? 'low' : list[0].effort };
     const dir = file('connection-test');
     mkdirSync(path.join(dir, 'workspace'), { recursive: true });
-    const { text } = await p.send({ text: 'Reply with only the word OK.', model: pick.model, effort: pick.effort, sources: null, dir, name: ai });
-    return { detail: `${pick.model} answered: ${text.trim().slice(0, 80)}` };
+    const { text, model } = await p.send({ text: 'Reply with only the word OK.', model: pick.model, effort: pick.effort, sources: null, dir, name: ai });
+    return { detail: `${model ?? pick.model} answered: ${text.trim().slice(0, 80)}` };
   }),
 
   saveSettings(change) {
