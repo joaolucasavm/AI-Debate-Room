@@ -41,7 +41,7 @@ function goRoom(state, live) {
 }
 
 const ctx = {
-  ais: boot.ais, poses: boot.poses, demo: boot.demo,
+  ais: boot.ais, poses: boot.poses, hasBrands: boot.hasBrands, demo: boot.demo,
   settings: () => settings, setSettings: applySettings, change, check, confirmGemini,
   onSettings: openSettings, onHome: goHome, onRoom: goRoom,
 };

@@ -8,9 +8,10 @@
   "scripts": {
     "start": "electron .",
     "demo": "electron . --demo",
-    "test": "node --test tests/*.test.js",
+    "test": "node --test tests/engine.test.js tests/providers.test.js tests/sessions.test.js",
     "check": "node scripts/check.js",
-    "dist": "electron-builder --win nsis"
+    "dist": "electron-builder --win nsis",
+    "test:app": "node --test tests/app.test.js"
   },
   "dependencies": {
     "@fontsource/jersey-10": "^6.0.0",
@@ -21,7 +22,8 @@
   "devDependencies": {
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
-    "jsdom": "^29.1.1"
+    "jsdom": "^29.1.1",
+    "playwright-core": "^1.66.1"
   },
   "author": "AI Debate Room",
   "build": {
@@ -49,5 +51,7 @@
       "perMachine": false,
       "createDesktopShortcut": true
     }
-  }
+  },
+  "license": "UNLICENSED",
+  "private": true
 }

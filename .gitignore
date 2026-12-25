@@ -1,3 +1,17 @@
 node_modules/
 dist/
+coverage/
+test-results/
 *.log
+.env*
+*.key
+*.pem
+
+# Only on the owner's computer: brand logos and planning notes
+assets/cast-brands/
+docs/reference/
+PLANO.md
+AGENTS.md
+CLAUDE.md
+.claude/
+.ai/

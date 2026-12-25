@@ -120,7 +120,8 @@ test('5c. writing an output with an own open objection is not an approval', asyn
 test('5d. a new objection takes back an earlier approval', async () => {
   const r = room({ A: [say('hi'), say(out('one')), say('wait', [open('A1')])], B: [say('hi'), say('hm'), say('ok', [], 1)] });
   await r.debate.start();
-  assert.notEqual(r.s.phase, 'closed');
+  assert.deepEqual(r.s.approvals, { A: null, B: 1 });
+  assert.equal(r.log.filter((l) => l.who === 'judge').length, 0);
 });
 
 test('6. a side cannot close the objection of the other, nor its own without a reason', async () => {
@@ -169,6 +170,39 @@ test('7b. a sustained objection strikes the version of the other side', async ()
   assert.equal(r.s.objections[0].status, 'sustained');
   assert.notEqual(r.s.phase, 'closed');
   assert.deepEqual(r.s.approvals, { A: null, B: null });
+});
+
+test('7c. the judge can settle a deadlock between versions', async () => {
+  const r = room({
+    A: [say('hi'), say(out('one')), say('no'), say('no'), say('fine, one covers it', [], 1)],
+    B: [say('hi'), say(out('two')), say('no'), say('Fair, one is simpler.', [], 1)],
+    judge: [judge({ rulings: [], prefer_output: 1 }), approved],
+  });
+  await r.debate.start();
+  assert.equal(r.s.phase, 'closed');
+  assert.equal(r.s.result.output, 'one');
+  assert.ok(r.sent('B').some((t) => t.includes('Full text of v1')), 'an older version is sent again');
+});
+
+test('7d. a ruling must cover every open objection, and cannot be undone by a side', async () => {
+  const rule = (...ids) => judge({ rulings: ids.map((objection) => ({ objection, ruling: 'overruled', reason: 'Weak.' })), prefer_output: null });
+  const r = room({
+    A: [say('hi', [open('A1')]), say('no'), say('no'), say('again', [open('A1')]), block([open('A1')])],
+    B: [say('hi', [open('B1')]), say('no'), say('ok')],
+    judge: [rule('A1'), rule('A1', 'B1')],
+  });
+  await r.debate.start();
+  assert.equal(r.log.filter((l) => l.who === 'judge').length, 2, 'the incomplete ruling was asked again');
+  assert.deepEqual(r.s.objections.map((o) => o.status), ['overruled', 'overruled']);
+  assert.match(r.s.messages.at(-1).notices.join(), /already ruled/);
+});
+
+test('an opening never creates a version, and an identical output is an approval', async () => {
+  const r = room({ A: [say(out('early')), say(out('one'))], B: [say('hi'), say(out('one'))], judge: [approved] });
+  await r.debate.start();
+  assert.equal(r.s.phase, 'closed');
+  assert.deepEqual(r.s.outputs.map((o) => [o.v, o.text]), [[1, 'one']]);
+  assert.match(r.s.messages.find((m) => m.from === 'A').notices.join(), /cannot create a version/);
 });
 
 test('8. a quote that does not exist is refused', async () => {

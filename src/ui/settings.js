@@ -97,7 +97,7 @@ export function openSettings() {
   const look = el('section', 'card');
   look.append(
     el('h3', '', T.themeTitle), choices('theme', T.themes, s.theme, (theme) => ctx.change({ theme })),
-    el('h3', '', T.castTitle), choices('cast', T.casts, s.cast, (cast) => ctx.change({ cast })),
+    ...(ctx.hasBrands ? [el('h3', '', T.castTitle), choices('cast', T.casts, s.cast, (cast) => ctx.change({ cast }))] : []),
     el('h3', '', T.soundTitle), choices('sound', T.sounds, s.muted ? 'off' : 'on', (v) => ctx.change({ muted: v === 'off' })),
   );
   const prompts = el('section', 'card');

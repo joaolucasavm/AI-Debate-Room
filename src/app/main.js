@@ -23,13 +23,20 @@ mkdirSync(file('prompts'), { recursive: true });
 
 // ---- Settings, keys, prompts ----
 
+// The brand logos are not published. A local build that has the pictures in assets/cast-brands offers them.
+const poses = Object.fromEntries(['cast-brands', 'cast-original'].map((cast) => {
+  try { return [cast, readdirSync(path.join(root, 'assets', cast)).filter((f) => f.endsWith('.png'))]; } catch { return [cast, []]; }
+}));
+const hasBrands = poses['cast-brands'].length > 0;
+
 const DEFAULTS = {
-  theme: 'cream', muted: false, cast: 'brands', geminiAccepted: false,
+  theme: 'cream', muted: false, cast: hasBrands ? 'brands' : 'original', geminiAccepted: false,
   auth: { claude: 'subscription', codex: 'subscription', gemini: 'subscription' },
   last: null,
 };
 let settings = { ...DEFAULTS };
 try { settings = { ...DEFAULTS, ...JSON.parse(readFileSync(file('settings.json'), 'utf8')) }; } catch { /* first run */ }
+if (!hasBrands) settings.cast = 'original';
 const saveSettings = () => writeFileSync(file('settings.json'), JSON.stringify(settings, null, 2), 'utf8');
 
 const keys = createKeys(file('keys.json'));
@@ -87,10 +94,8 @@ const running = () => Boolean(debate?.running);
 
 const api = {
   boot() {
-    const poses = {};
-    for (const cast of ['cast-brands', 'cast-original']) poses[cast] = readdirSync(path.join(root, 'assets', cast));
     const ais = Object.fromEntries(Object.entries(PROVIDERS).map(([id, p]) => [id, { name: p.name, cli: p.cli, hasKey: keys.has(id) }]));
-    return { settings, ais, poses, demo: demo ? { config: demo.config, caseText: demo.caseText } : null };
+    return { settings, ais, poses, hasBrands, demo: demo ? { config: demo.config, caseText: demo.caseText } : null };
   },
   status: (ai) => safely(() => provider(ai).check()),
   models: (ai) => safely(async () => ({ models: await provider(ai).models() })),
@@ -110,7 +115,7 @@ const api = {
 
   saveSettings(change) {
     if (['cream', 'holo'].includes(change.theme)) settings.theme = change.theme;
-    if (['brands', 'original'].includes(change.cast)) settings.cast = change.cast;
+    if (change.cast === 'original' || (change.cast === 'brands' && hasBrands)) settings.cast = change.cast;
     if (typeof change.muted === 'boolean') settings.muted = change.muted;
     if (change.last) settings.last = change.last;
     for (const [ai, mode] of Object.entries(change.auth ?? {})) if (PROVIDERS[ai] && ['subscription', 'key'].includes(mode)) settings.auth = { ...settings.auth, [ai]: mode };
