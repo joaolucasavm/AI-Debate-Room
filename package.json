@@ -1,0 +1,26 @@
+{
+  "name": "ai-debate-room",
+  "productName": "AI Debate Room",
+  "version": "1.0.0",
+  "description": "Two AIs debate a case. A robot judge checks that the agreement was honest.",
+  "type": "module",
+  "main": "src/app/main.js",
+  "scripts": {
+    "start": "electron .",
+    "demo": "electron . --demo",
+    "test": "node --test tests/*.test.js",
+    "check": "node scripts/check.js",
+    "dist": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "@fontsource/jersey-10": "^6.0.0",
+    "@fontsource/nunito-sans": "^6.0.0",
+    "dompurify": "^3.5.2",
+    "marked": "^18.4.4"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "jsdom": "^29.1.1"
+  }
+}
