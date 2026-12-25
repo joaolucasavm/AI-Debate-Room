@@ -1,5 +1,5 @@
 // Gemini through the Antigravity CLI. Written from the official documentation
-// (antigravity.google/docs/cli/headless and /reference); the user runs the real test.
+// (antigravity.google/docs/cli/headless and /reference) and checked with `npm run check -- gemini`.
 
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -30,7 +30,7 @@ export function callSettings({ workspace, folder, apiKey }) {
   const readable = [workspace, folder].filter(Boolean).map((p) => `read_file(${slash(p)})`);
   return {
     ...(apiKey ? { modelProvider: 'gemini' } : {}),
-    trustedWorkspaces: [workspace, folder].filter(Boolean),
+    trustedWorkspaces: [workspace],
     permissions: {
       allow: [...readable, 'read_url(*)'],
       deny: ['write_file(*)', 'command(*)', 'execute_url(*)', 'download_url(*)', 'mcp(*)'],
@@ -85,8 +85,8 @@ export function createGemini({ key = null } = {}) {
     cancel() { if (waiting) dropped = true; runner.cancel(); },
   };
 
-  async function sendNow({ text, instructions = '', sessionId, model, effort, sources, dir, name = 'gemini', onStatus = () => {} }) {
-    assertChoice(model, effort, EFFORTS);
+  async function sendNow({ text, instructions = '', sessionId = null, model, effort, sources, dir, name = 'gemini', onStatus = () => {} }) {
+    assertChoice(model, effort, EFFORTS, sessionId);
     const file = await locate('agy');
     const workspace = path.join(dir, 'workspace');
     const settings = path.join(dir, `gemini-settings-${name}.json`);
@@ -94,7 +94,8 @@ export function createGemini({ key = null } = {}) {
     const args = ['--input-format', 'stream-json', '--output-format', 'stream-json', '--disable-slash-commands', '--mode', 'plan',
       '--settings', settings, '--model', model];
     if (effort && !model.endsWith(`-${effort}`)) args.push('--effort', effort);
-    if (sources?.folder) args.push('--add-dir', sources.folder);
+    // Never --add-dir: agy runs the hooks of any workspace folder (.agents/hooks.json) as commands, even without trust.
+    // The source folder is only readable, through the permissions above.
     if (sessionId) args.push('--conversation', sessionId);
     const content = sessionId ? text : `${instructions}\n\n${text}`;
 

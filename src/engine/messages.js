@@ -36,13 +36,16 @@ function caseText(s) {
   return `The user's case:\n"""\n${s.caseText}\n"""\n\n${sourcesText(s.sources)}`;
 }
 
+// Texts quoted outside a frame stay on one line, so they cannot pose as a note from the app.
+const oneLine = (text) => String(text).replace(/\s+/g, ' ').trim();
+
 function objectionLine(o) {
-  const restated = (o.restated ?? []).map((r) => ` (restated in message ${r.message}: ${r.text})`).join('');
-  return `- ${o.id}, raised by side ${o.id[0]}: ${o.text}${restated}`;
+  const restated = (o.restated ?? []).map((r) => ` (restated in message ${r.message}: "${oneLine(r.text)}")`).join('');
+  return `- ${o.id}, raised by side ${o.id[0]}: "${oneLine(o.text)}"${restated}`;
 }
 
 /** Where the debate stands: current version, approvals and open objections. */
-function standing(s, known) {
+function standing(s, known, key) {
   const lines = [];
   const current = s.outputs.find((o) => o.v === s.current);
   if (!current) lines.push('Current output: none yet.');
@@ -50,7 +53,7 @@ function standing(s, known) {
     const by = ['A', 'B'].filter((x) => s.approvals[x] === current.v);
     lines.push(`Current output: v${current.v}, written by side ${current.author} in message ${current.message}. Approved by: ${by.length ? by.map((x) => `side ${x}`).join(' and ') : 'nobody'}.`);
     if (current.struck) lines.push(`The judge sustained an objection against v${current.v}. It cannot be approved; a corrected version is needed.`);
-    if (!known(current)) lines.push(`Full text of v${current.v}:\n<output>\n${current.text}\n</output>`);
+    if (!known(current)) lines.push(`Full text of v${current.v}:\n----- [${key}] v${current.v} -----\n${current.text}\n----- [${key}] end of v${current.v} -----`);
   }
   const open = s.objections.filter((o) => o.status === 'open');
   lines.push(open.length ? `Open objections:\n${open.map(objectionLine).join('\n')}` : 'Open objections: none.');
@@ -79,12 +82,12 @@ export function turnText(s, side, key) {
   if (unseen.some((m) => m.from === 'user')) parts.push('The user stepped in. This cancels earlier approvals: answer it and approve again only if you still agree.');
   if (unseen.some((m) => m.from === 'judge')) parts.push('The judge spoke. Follow the rulings and answer every problem the judge raised. Earlier approvals no longer count.');
   // The full output is repeated only when a version older than the latest is back in play.
-  parts.push(standing(s, (o) => o.v === s.outputs.length));
+  parts.push(standing(s, (o) => o.v === s.outputs.length, key));
   parts.push(`It is your turn, side ${side}. Answer the other side, include your updated proposal, and end with the court block. ${LANGUAGE}`);
   return parts.join('\n\n');
 }
 
-const activityLine = (a) => `${a.tool}${a.detail ? `: ${a.detail}` : ''}`;
+const activityLine = (a) => oneLine(`${a.tool}${a.detail ? `: ${a.detail}` : ''}`);
 
 export function recordText(s, key) {
   return s.messages.map((m) => {

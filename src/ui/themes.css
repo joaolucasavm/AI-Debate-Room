@@ -28,8 +28,8 @@ select,input,textarea{background:var(--box);border:.3rem solid var(--b1);border-
 textarea{resize:none}
 ::placeholder{color:var(--mut);opacity:1}
 ::-webkit-scrollbar{width:1rem;height:1rem}::-webkit-scrollbar-thumb{background:var(--b2);border-radius:.5rem;border:.2rem solid var(--panel)}
-.corner{position:absolute;z-index:6;top:1.2rem;right:1.4rem;display:flex;gap:.6rem}
-.icon{font-size:1.7rem;padding:.4rem .9rem;border-width:.2rem}
+.corner{position:absolute;z-index:6;top:1.2rem;right:1.2rem;display:flex;gap:.4rem}
+.icon{font-size:1.5rem;padding:.35rem .6rem;border-width:.2rem}
 
 /* ---- Markdown ---- */
 .md{overflow-wrap:anywhere}
@@ -73,7 +73,7 @@ textarea{resize:none}
 @keyframes cheer{0%,100%{transform:scale(1.07,.92)}45%{transform:translateY(-3rem) rotate(6deg)}}
 
 /* ---- Home ---- */
-#home{position:absolute;inset:0;overflow:auto;padding:1.6rem 2rem 2rem;display:flex;flex-direction:column;align-items:center;gap:1.2rem}
+#home{position:absolute;inset:0;overflow:auto;padding:1.6rem 2rem 1.4rem;display:flex;flex-direction:column;align-items:center;gap:1.2rem}
 h1{font:400 5.2rem/1 Px;letter-spacing:.1rem}
 .holo h1{background:linear-gradient(100deg,#5fe3f2,#b3a6ff 45%,#ff9fc4);-webkit-background-clip:text;color:transparent}
 .seats{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6rem;width:min(100%,104rem)}
@@ -81,7 +81,7 @@ h1{font:400 5.2rem/1 Px;letter-spacing:.1rem}
 .holo .seat,.holo .case{box-shadow:0 0 2.4rem #6f5fd040}
 .seat h2{font:400 2.6rem/1 Px;text-align:center}
 .seat .portrait{height:14rem;display:flex;align-items:flex-end;justify-content:center;position:relative;margin-bottom:1rem}
-.seat .portrait .stage{position:relative;bottom:1.8rem;transform:scale(.72);transform-origin:50% 100%}
+.seat .portrait .stage{position:relative;bottom:2.2rem;transform:scale(.72);transform-origin:50% 100%}
 .seat .portrait .judge{position:relative;left:0;top:0;transform:none;width:15.6rem;height:13.4rem}
 .field{display:grid;grid-template-columns:5.6rem 1fr;align-items:center;gap:.8rem;margin-top:.6rem}
 .field label{font:400 2rem/1 Px}
@@ -111,12 +111,13 @@ h1{font:400 5.2rem/1 Px;letter-spacing:.1rem}
 .judge .balloon:after{left:auto;right:-1.05rem;bottom:auto;top:50%;border-width:.3rem .3rem 0 0;transform:translateY(-50%) rotate(45deg)}
 .impact{position:absolute;left:85.4%;top:66.7%;width:170%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:5}
 .impact img{position:absolute;inset:0;width:100%}
-.talk{position:absolute;left:0;right:0;top:23.8rem;bottom:6.4rem;padding:0 1.8rem 1.2rem;overflow-y:auto;overflow-x:hidden}
+.talk{position:absolute;left:0;right:0;top:23.8rem;bottom:6.4rem;padding:0 1.8rem 1.2rem;overflow-y:auto;overflow-x:hidden;mask-image:linear-gradient(transparent,#000 1.2rem)}
 .line{font:400 2rem/1.2 Px;color:var(--mut);text-align:center;margin:1.4rem 0 .4rem}
 .box{position:relative;background:var(--box);border:.4rem solid var(--b1);border-radius:1rem;outline:.3rem solid var(--b2);outline-offset:-1rem;padding:1.9rem 2.2rem 1.7rem;margin:2.6rem 0 0}
 .box.A{margin-right:6.4rem}.box.B{margin-left:6.4rem}.box.judge-box,.box.user{margin-left:4.4rem;margin-right:4.4rem}
 .box.judge-box{outline-color:#d9a441}.box.user{outline-style:dashed}
 .box.typing{cursor:pointer}
+.box:has(>.badge){padding-top:2.8rem}
 .name{position:absolute;top:-1.4rem;left:2rem;font:400 2.2rem/1 Px;background:var(--b1);color:var(--box);padding:.5rem 1rem;border-radius:.5rem}
 .box.B .name{left:auto;right:2rem}
 .box .raw{float:right;margin:0 0 0 1.2rem}

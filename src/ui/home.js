@@ -172,7 +172,7 @@ async function start() {
   if (used.includes('gemini') && ready.gemini?.kind === 'confirm') {
     if (!await ctx.confirmGemini()) return;
     await check('gemini');
-    if (ready.gemini.ok) { problem(T.noModel); return; } // the models have just loaded: let the user choose
+    if (ready.gemini.ok) { problem(T.geminiReady); return; } // the models have just loaded: let the user choose
   }
   const bad = used.filter((id) => !ready[id]?.ok);
   if (bad.length) { problem(T.aiNotReady(bad.map((id) => ctx.ais[id].name).join(', '))); return; }

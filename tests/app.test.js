@@ -33,13 +33,14 @@ test('a recorded debate goes from the opening to the verdict window', async (t) 
   assert.match(await page.textContent('#stamp'), /DEBATE CLOSED.*Both sides agree/);
   await page.waitForSelector('#verdict:not([hidden])');
   assert.equal(await page.textContent('#verdictTitle'), 'The Verdict');
+  await page.evaluate(() => Promise.all(document.querySelector('#verdict').getAnimations().map((a) => a.finished)));
   const [verdict, panel] = await page.evaluate(() => ['#verdict', '.panel'].map((s) => { const b = document.querySelector(s).getBoundingClientRect(); return [b.left, b.right].map(Math.round); }));
   assert.ok(Math.abs(verdict[0] - panel[0]) < 25 && Math.abs(verdict[1] - panel[1]) < 25, 'the verdict stays over the panel');
   const file = path.join(dir, 'veredito ção.md');
   await app.evaluate(({ dialog }, f) => { dialog.showSaveDialog = async () => ({ canceled: false, filePath: f }); }, file);
   await page.click('#saveButton');
   await page.waitForFunction(() => document.querySelector('#saveButton').textContent === 'Saved');
-  assert.match(readFileSync(file, 'utf8'), /SQLite local/);
+  assert.match(readFileSync(file, 'utf8'), /local SQLite/);
   await page.click('#viewDebate');
   await page.locator('.box .raw').first().click();
   assert.match(await page.textContent('#rawBody'), /```court[\s\S]*You are side A/);

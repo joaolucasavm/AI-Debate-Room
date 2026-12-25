@@ -19,6 +19,7 @@ export function createClaude({ key = null } = {}) {
       try { status = JSON.parse(stdout); } catch { /* explained below */ }
       if (!status) throw explain(stderr || stdout);
       if (!status.loggedIn) throw new ProviderError('auth', 'Claude Code is not logged in.');
+      if (/console|api.?key/i.test(status.authMethod ?? '')) throw new ProviderError('billing', 'Claude Code is logged in with an account that is billed by use.');
       return { ok: true, detail: 'Logged in' };
     },
 
@@ -27,8 +28,8 @@ export function createClaude({ key = null } = {}) {
     },
 
     /** `dir` is the session folder; the CLI works in its `workspace` subfolder, away from the transcript. */
-    async send({ text, instructions = '', sessionId, model, effort, sources, dir, name = 'claude', onStatus = () => {} }) {
-      assertChoice(model, effort, EFFORTS);
+    async send({ text, instructions = '', sessionId = null, model, effort, sources, dir, name = 'claude', onStatus = () => {} }) {
+      assertChoice(model, effort, EFFORTS, sessionId);
       const file = await locate('claude');
       const promptFile = path.join(dir, `instructions-${name}.md`);
       await writeFile(promptFile, instructions, 'utf8');

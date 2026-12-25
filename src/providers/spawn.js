@@ -31,11 +31,21 @@ export function locate(name) {
 
 // Every key and provider switch that could change who pays. Each AI gets back only its own key.
 const BILLING = ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_BASE_URL', 'CLAUDE_CODE_USE_BEDROCK', 'CLAUDE_CODE_USE_VERTEX',
-  'CLAUDE_CODE_USE_FOUNDRY', 'CODEX_API_KEY', 'OPENAI_API_KEY', 'OPENAI_BASE_URL', 'GEMINI_API_KEY', 'GOOGLE_API_KEY'];
+  'CLAUDE_CODE_USE_FOUNDRY', 'CODEX_API_KEY', 'OPENAI_API_KEY', 'OPENAI_BASE_URL', 'GEMINI_API_KEY', 'GOOGLE_API_KEY', 'GOOGLE_GENAI_USE_VERTEXAI'];
 // Set when the app itself is opened from inside Claude Code.
 const NESTED = ['CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'CLAUDE_CODE_SESSION_ID', 'CLAUDE_CODE_CHILD_SESSION', 'CLAUDE_CODE_EXECPATH', 'CLAUDE_EFFORT', 'ELECTRON_RUN_AS_NODE'];
 
+const secrets = new Set();
+
+/** Removes keys from any text that will be shown or saved. */
+export function redact(text) {
+  let clean = String(text);
+  for (const s of secrets) clean = clean.replaceAll(s, '[key removed]');
+  return clean.replace(/\b(sk-[\w-]{12,}|AIza[\w-]{20,}|gh[pousr]_\w{20,})/g, '[key removed]');
+}
+
 export function cleanEnv(own = {}) {
+  Object.values(own).forEach((s) => secrets.add(s));
   const drop = new Set([...BILLING, ...NESTED]);
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !drop.has(k.toUpperCase())));
   return { ...env, ...own };
@@ -93,7 +103,7 @@ export function run(file, args, { cwd, env = cleanEnv(), stdin = '', onLine = ()
 
 /** Turns what a CLI printed into a cause the screen can explain. */
 export function explain(text, fallback = 'error') {
-  const t = String(text);
+  const t = redact(text);
   const kinds = [
     ['auth', /not logged in|log ?in again|please run \/login|authentication|unauthori[sz]ed|invalid api key|invalid x-api-key|oauth token|\b401\b|sign in/i],
     ['limit', /usage limit|hit your (?:\w+ )?limit|limit reached|rate.?limit|quota|exhausted|too many requests|\b429\b|credit balance|billing|overloaded|\b529\b/i],
@@ -123,7 +133,11 @@ export const parseLine = (line) => { try { return JSON.parse(line); } catch { re
 
 export const MODEL_NAME = /^[A-Za-z0-9][\w.:/@[\]-]*$/;
 
-export function assertChoice(model, effort, efforts) {
+// A session file could be edited by hand, so its id must never look like an option.
+const SESSION_ID = /^[A-Za-z0-9][\w-]*$/;
+
+export function assertChoice(model, effort, efforts, sessionId = null) {
+  if (sessionId !== null && !SESSION_ID.test(sessionId)) throw new ProviderError('error', 'This session has an invalid conversation id.');
   if (!MODEL_NAME.test(model ?? '')) throw new ProviderError('error', `Invalid model name: ${model}`);
   if (effort && !efforts.includes(effort)) throw new ProviderError('error', `Invalid effort: ${effort}`);
 }

@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-local/
 coverage/
 test-results/
 *.log
@@ -9,6 +10,7 @@ test-results/
 
 # Only on the owner's computer: brand logos and planning notes
 assets/cast-brands/
+builder.local.json
 docs/reference/
 PLANO.md
 AGENTS.md

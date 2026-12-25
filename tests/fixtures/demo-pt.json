@@ -1,0 +1,68 @@
+{
+ "delay": 1500,
+ "config": {
+  "A": {
+   "ai": "claude",
+   "model": "opus",
+   "effort": "high"
+  },
+  "B": {
+   "ai": "codex",
+   "model": "gpt-6.3-astra",
+   "effort": "high"
+  },
+  "judge": {
+   "ai": "gemini",
+   "model": "gemini-4-neon-high",
+   "effort": "high"
+  }
+ },
+ "caseText": "Estou fazendo um app de treino de academia para Android. Uso SQLite local ou Firebase? Preciso que funcione sem internet e que eu não perca os dados se trocar de celular.",
+ "replies": {
+  "A": [
+   {
+    "text": "Proponho **SQLite local**. O app precisa abrir sem internet, e o plano gratuito do Firebase não resolve isso sozinho.\n\n- Abre na hora e não tem mensalidade\n- Backup: exportar um arquivo `.db`\n\n```court\n{\"objections\": [], \"approve\": null}\n```",
+    "statuses": [
+     "searching"
+    ],
+    "activity": [
+     {
+      "tool": "WebSearch",
+      "detail": "firestore offline persistence android limits"
+     }
+    ]
+   },
+   {
+    "text": "Você tem razão sobre o backup manual: quase ninguém exporta arquivo. Troquei por cópia automática no Google Drive, que dispensa servidor próprio.\n\n| Opção | Offline | Troca de celular | Custo |\n|---|---|---|---|\n| SQLite + Drive | sim | sim | zero |\n| Firebase | parcial | sim | por uso |\n\n<output>\n## Decisão\nUsar **SQLite local** como banco principal, com sincronização opcional.\n\n## Motivos\n- Abre na hora, mesmo sem internet\n- Não tem mensalidade no começo\n\n## Backup\nCópia automática do banco no Google Drive do usuário, uma vez por dia.\n\n## Alternativas descartadas\n- **Só Firebase:** cobra por leitura e prende o app ao serviço\n</output>\n\n```court\n{\"objections\": [], \"approve\": null}\n```"
+   },
+   {
+    "text": "A v2 cobre os dois riscos que você levantou, e a cópia ao fim do treino custa quase nada em bateria. O que me convenceu foi o cálculo: com uma cópia por dia, quem treina à noite perderia o treino inteiro.\n\nAprovo a v2.\n\n```court\n{\"objections\": [], \"approve\": 2}\n```"
+   }
+  ],
+  "B": [
+   {
+    "text": "Eu manteria o banco no aparelho, com `Room` sobre SQLite, e enviaria uma cópia para a nuvem.\n\n1. Os dados ficam no celular\n2. A nuvem serve só para recuperar\n\nMinha preocupação é a troca de aparelho.\n\n```court\n{\"objections\": [{\"id\": \"B1\", \"status\": \"open\", \"text\": \"Backup manual não protege quem perde o celular.\", \"reason\": \"\"}], \"approve\": null}\n```",
+    "statuses": [
+     "searching"
+    ],
+    "activity": [
+     {
+      "tool": "web search",
+      "detail": "android auto backup room database size limit"
+     }
+    ]
+   },
+   {
+    "text": "A cópia no Drive resolve o caso principal, então **fecho a B1**. Mas uma vez por dia deixa um buraco: quem treina à noite e perde o celular no caminho perde o treino. Também falta provar que a restauração funciona.\n\nCorrigi as duas coisas:\n\n<output>\n## Decisão\nUsar **SQLite local** como banco principal, com sincronização opcional.\n\n## Motivos\n- Abre na hora, mesmo sem internet\n- Não tem mensalidade no começo\n\n## Backup\nCópia automática do banco no Google Drive do usuário, ao terminar cada treino, com **teste de restauração** na primeira abertura em um celular novo.\n\n## Alternativas descartadas\n- **Só Firebase:** cobra por leitura e prende o app ao serviço\n\n## O que segue em disputa\nNada. Login fica para quando houver mais de um aparelho por usuário.\n</output>\n\n```court\n{\"objections\": [{\"id\": \"B1\", \"status\": \"resolved\", \"text\": \"\", \"reason\": \"O backup passou a ser automático no Google Drive.\"}], \"approve\": null}\n```",
+    "statuses": [
+     "searching"
+    ]
+   }
+  ],
+  "judge": [
+   {
+    "text": "Conferi a conversa inteira. A única objeção foi fechada porque a proposta mudou, e a aprovação final explica o que convenceu.\n\n```court\n{\"verdict\": \"approved\", \"summary\": \"As duas partes cederam com motivo declarado, e a v2 responde ao uso sem internet e à troca de celular.\", \"quotes\": []}\n```"
+   }
+  ]
+ }
+}

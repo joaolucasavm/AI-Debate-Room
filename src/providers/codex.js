@@ -28,8 +28,9 @@ export function createCodex({ key = null } = {}) {
     async check() {
       const file = await locate('codex');
       if (key) return { ok: true, detail: 'API key saved' };
-      const { code } = await run(file, ['login', 'status'], { env: env() });
+      const { code, stdout, stderr } = await run(file, ['login', 'status'], { env: env() });
       if (code !== 0) throw new ProviderError('auth', 'Codex is not logged in.');
+      if (/api key/i.test(stdout + stderr)) throw new ProviderError('billing', 'Codex is logged in with an API key, which is billed by use.');
       return { ok: true, detail: 'Logged in' };
     },
 
@@ -44,8 +45,8 @@ export function createCodex({ key = null } = {}) {
       });
     },
 
-    async send({ text, instructions = '', sessionId, model, effort, sources, dir, onStatus = () => {} }) {
-      assertChoice(model, effort, EFFORTS);
+    async send({ text, instructions = '', sessionId = null, model, effort, sources, dir, onStatus = () => {} }) {
+      assertChoice(model, effort, EFFORTS, sessionId);
       const file = await locate('codex');
       const cwd = path.join(dir, 'workspace');
       const hasSources = Boolean(sources?.folder || sources?.files?.length);
@@ -55,6 +56,9 @@ export function createCodex({ key = null } = {}) {
       common.push(...await offFlags(file, env(), hasSources));
       // --ignore-user-config also drops the Windows sandbox choice, and without one Codex refuses even to read.
       common.push('-c', 'approval_policy=never', '-c', 'windows.sandbox=unelevated');
+      // Rules the user approved in Codex could run commands outside the sandbox, so none is loaded.
+      // Commands also start without the user's variables, where other keys may be.
+      common.push('--ignore-rules', '-c', 'shell_environment_policy.inherit=core');
       // The time zone and the user name in these made smaller models ignore the language of the case.
       common.push('-c', 'include_environment_context=false', '-c', 'skills.include_instructions=false');
       // `resume` has no -s, so the sandbox is set again through -c.

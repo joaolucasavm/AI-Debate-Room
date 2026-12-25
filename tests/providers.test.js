@@ -90,6 +90,7 @@ test('codex: read-only sandbox on the first message and on resume', async () => 
   for (const c of [one, two]) {
     assert.ok(c.args.includes('--ignore-user-config') && c.args.includes('include_environment_context=false'));
     assert.ok(c.args.includes('apps') && c.args.includes('hooks'));
+    assert.ok(c.args.includes('--ignore-rules') && c.args.includes('shell_environment_policy.inherit=core'));
     assert.ok(!c.args.some((a) => /danger|bypass|workspace-write/.test(a)));
   }
   assert.ok(one.stdin.startsWith('REGRAS') && one.stdin.endsWith(LONG));
@@ -125,6 +126,8 @@ test('gemini: message as JSON through stdin, writing and commands denied', async
   const [c] = calls();
   assert.equal(JSON.parse(c.stdin).message.content, `REGRAS\n\n${LONG}`);
   assert.equal(c.args[c.args.indexOf('--mode') + 1], 'plan');
+  assert.ok(!c.args.includes('--add-dir'), 'agy runs the hooks of an added folder');
+  assert.ok(!JSON.parse(readFileSync(path.join(dir, 'gemini-settings-B.json'), 'utf8')).trustedWorkspaces.includes(folder));
   assert.ok(!c.args.includes('-p') && !c.args.includes('--effort') && !c.args.includes('--dangerously-skip-permissions'));
   const settings = readFileSync(path.join(dir, 'gemini-settings-B.json'), 'utf8');
   assert.ok(!settings.includes('k-gemini'), 'the key is never written to disk');
@@ -181,6 +184,27 @@ test('names that could reach a command line are refused', async () => {
   answers([{ name: 'claude', when: ['-p'], stdout: claudeOk }]);
   await assert.rejects(createClaude().send({ ...base, model: 'opus', sources: { folder: `${folder}%PATH%&calc` } }));
   assert.equal(calls().length, 0);
+});
+
+test('an edited session cannot turn its id into an option', async () => {
+  answers([features]);
+  for (const create of [createClaude, createCodex, createGemini]) {
+    await assert.rejects(create().send({ ...base, model: 'm', sessionId: '--dangerously-bypass-approvals-and-sandbox' }), /invalid conversation id/);
+  }
+  assert.equal(calls().length, 0);
+});
+
+test('a login billed by use is not taken for a subscription', async () => {
+  answers([{ name: 'codex', when: ['login'], stdout: 'Logged in using an API key - sk-***' }, { name: 'claude', when: ['auth'], stdout: '{"loggedIn":true,"authMethod":"console"}' }]);
+  await assert.rejects(createCodex().check(), { kind: 'billing' });
+  await assert.rejects(createClaude().check(), { kind: 'billing' });
+  answers([{ name: 'codex', when: ['login'], stdout: 'Logged in using ChatGPT' }, { name: 'claude', when: ['auth'], stdout: '{"loggedIn":true,"authMethod":"claude.ai"}' }]);
+  assert.ok((await createCodex().check()).ok && (await createClaude().check()).ok);
+});
+
+test('keys never reach an error message', async () => {
+  answers([{ name: 'claude', when: ['-p'], stdout: '', stderr: 'invalid api key odd-secret-1 and sk-abcdefghijklmnop', code: 1 }]);
+  await assert.rejects(createClaude({ key: 'odd-secret-1' }).send({ ...base, model: 'opus' }), (e) => e.kind === 'auth' && !/odd-secret|abcdefgh/.test(e.message));
 });
 
 test('a missing CLI and the cause of each error are explained', async () => {

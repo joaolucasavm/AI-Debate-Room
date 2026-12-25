@@ -14,6 +14,12 @@ if (!PROVIDERS[ai]) {
 }
 const key = process.argv.includes('--api-key') ? process.env[KEYS[ai]] : null;
 
+if (process.argv.includes('--api-key') && !key) {
+  console.error(`Set ${KEYS[ai]} first. Without it this test would use your subscription.`);
+  process.exit(2);
+}
+if (ai === 'gemini' && !key) console.log('Note: this uses your Google login. Answers from Google about using it inside other apps contradict each other; --api-key avoids the doubt.\n');
+
 const root = await mkdtemp(path.join(os.tmpdir(), 'debate check ção '));
 const folder = path.join(root, 'pasta com espaço');
 const dir = path.join(root, 'sessão');
