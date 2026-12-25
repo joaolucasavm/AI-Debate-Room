@@ -9,14 +9,16 @@ const OFF = ['apps', 'plugins', 'remote_plugin', 'computer_use', 'browser_use', 
 // Codex reads files through shell commands in a read-only sandbox. Without sources it does not need them.
 const SHELL = ['shell_tool', 'unified_exec'];
 
+// On Windows, PowerShell 5 garbles accents when its output is captured; `type` passes UTF-8 through untouched.
+const READING_NOTE = `App note for reading the sources: text files are UTF-8. Show them with \`cmd /c type '<path>'\` and search them with \`findstr /s /n\`. Get-Content breaks accented letters here.`;
+
 let known = null;
-async function offFlags(file, env, sources) {
+async function offFlags(file, env, hasSources) {
   if (!known) {
     const { stdout } = await run(file, ['features', 'list'], { env });
     known = new Set(stdout.split(/\r?\n/).filter((l) => !/\sremoved\s/.test(l)).map((l) => l.trim().split(/\s+/)[0]));
   }
-  const needsFiles = sources?.folder || sources?.files?.length;
-  return [...OFF, ...(needsFiles ? [] : SHELL)].filter((f) => known.has(f)).flatMap((f) => ['--disable', f]);
+  return [...OFF, ...(hasSources ? [] : SHELL)].filter((f) => known.has(f)).flatMap((f) => ['--disable', f]);
 }
 
 export function createCodex({ key = null } = {}) {
@@ -46,13 +48,17 @@ export function createCodex({ key = null } = {}) {
       assertChoice(model, effort, EFFORTS);
       const file = await locate('codex');
       const cwd = path.join(dir, 'workspace');
+      const hasSources = Boolean(sources?.folder || sources?.files?.length);
+      const stdin = sessionId ? text : [instructions, hasSources && READING_NOTE, text].filter(Boolean).join('\n\n');
       const common = ['--json', '--skip-git-repo-check', '--ignore-user-config', '--web-search', 'live', '-m', model];
       if (effort) common.push('--effort', effort);
-      common.push(...await offFlags(file, env(), sources));
+      common.push(...await offFlags(file, env(), hasSources));
+      // --ignore-user-config also drops the Windows sandbox choice, and without one Codex refuses even to read.
+      common.push('-c', 'approval_policy=never', '-c', 'windows.sandbox=unelevated');
       // `resume` has no -s, so the sandbox is set again through -c.
       const args = sessionId
-        ? ['exec', 'resume', ...common, '-c', 'sandbox_mode=read-only', '-c', 'approval_policy=never', sessionId, '-']
-        : ['exec', ...common, '-s', 'read-only', '-c', 'approval_policy=never', '-C', cwd, '-'];
+        ? ['exec', 'resume', ...common, '-c', 'sandbox_mode=read-only', sessionId, '-']
+        : ['exec', ...common, '-s', 'read-only', '-C', cwd, '-'];
 
       const texts = [];
       const activity = [];
@@ -61,7 +67,7 @@ export function createCodex({ key = null } = {}) {
       let finished = false;
       onStatus('thinking');
       const { code, stderr, stdout } = await runner.run(file, args, {
-        cwd, env: env(), stdin: sessionId ? text : `${instructions}\n\n${text}`,
+        cwd, env: env(), stdin,
         onLine(line) {
           const e = parseLine(line);
           if (!e) return;
@@ -82,7 +88,7 @@ export function createCodex({ key = null } = {}) {
       });
       if (!finished || code !== 0) throw explain(failure || stderr || stdout);
       if (!texts.length) throw new ProviderError('error', 'Codex ended without an answer.');
-      return { text: texts.join('\n\n'), sessionId: id, activity };
+      return { text: texts.join('\n\n'), sessionId: id, activity, sent: stdin };
     },
 
     cancel: runner.cancel,

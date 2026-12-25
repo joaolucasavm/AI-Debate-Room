@@ -188,7 +188,7 @@ export class Debate {
       s.sessions[side] = reply.sessionId;
       p = {
         text: reply.text, activity: reply.activity ?? [], corrections: [], cut, early,
-        sent: opening ? `${s.prompts.participant}\n\n${text}` : text,
+        sent: reply.sent ?? (opening ? `${s.prompts.participant}\n\n${text}` : text),
       };
       s.partial[side] = p;
       this.deps.save(s);
@@ -341,7 +341,7 @@ export class Debate {
   async #judge(text, check) {
     const s = this.s;
     let reply = await this.#ask('judge', s.prompts.judge, text, null);
-    const p = { text: reply.text, sent: `${s.prompts.judge}\n\n${text}`, corrections: [], activity: reply.activity ?? [] };
+    const p = { text: reply.text, sent: reply.sent ?? `${s.prompts.judge}\n\n${text}`, corrections: [], activity: reply.activity ?? [] };
     let askedBlock = false;
     let askedRules = false;
     for (;;) {
