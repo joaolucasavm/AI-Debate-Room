@@ -96,12 +96,12 @@ export function recordText(s, key) {
 }
 
 export function reviewText(s, key) {
-  return `Mode: review\n\n${caseText(s)}\n\n${keyNote(key)}\n\nThe record:\n\n${recordText(s, key)}\n\nEnd of the record.\n\n${standing(s, () => true)}\n\nBoth sides approved v${s.current}. Check whether the agreement was honest and end with the review block. ${LANGUAGE}`;
+  return `Mode: review\n\n${caseText(s)}\n\n${keyNote(key)}\n\nThe record:\n\n${recordText(s, key)}\n\nEnd of the record.\n\n${standing(s, () => true)}\n\nBoth sides approved v${s.current}. Check whether the agreement was honest and end with the review block. Reply in the same language as the case, also inside the block.`;
 }
 
 export function tiebreakText(s, key) {
   const versions = s.outputs.map((o) => `v${o.v} (side ${o.author}, message ${o.message})`).join(', ') || 'none';
-  return `Mode: tiebreak\n\n${caseText(s)}\n\n${keyNote(key)}\n\nThe record:\n\n${recordText(s, key)}\n\nEnd of the record.\n\nOutput versions: ${versions}\n${standing(s, () => true)}\n\nThe sides are stuck. Rule on every open objection and end with the tiebreak block. ${LANGUAGE}`;
+  return `Mode: tiebreak\n\n${caseText(s)}\n\n${keyNote(key)}\n\nThe record:\n\n${recordText(s, key)}\n\nEnd of the record.\n\nOutput versions: ${versions}\n${standing(s, () => true)}\n\nThe sides are stuck. Rule on every open objection and end with the tiebreak block. Reply in the same language as the case, also inside the block.`;
 }
 
 export function blockRequest(problem) {
