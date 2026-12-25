@@ -22,5 +22,32 @@
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
     "jsdom": "^29.1.1"
+  },
+  "author": "AI Debate Room",
+  "build": {
+    "appId": "room.debate.ai",
+    "productName": "AI Debate Room",
+    "files": [
+      "src/**",
+      "assets/**",
+      "prompts/**",
+      "tests/fixtures/**",
+      "node_modules/marked/lib/marked.esm.js",
+      "node_modules/marked/package.json",
+      "node_modules/dompurify/dist/purify.es.mjs",
+      "node_modules/dompurify/package.json",
+      "node_modules/@fontsource/*/files/*-400-normal.woff2",
+      "node_modules/@fontsource/*/files/*-700-normal.woff2",
+      "!node_modules/@types/**"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true
+    }
   }
 }
