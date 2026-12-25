@@ -55,10 +55,12 @@ export function createCodex({ key = null } = {}) {
       common.push(...await offFlags(file, env(), hasSources));
       // --ignore-user-config also drops the Windows sandbox choice, and without one Codex refuses even to read.
       common.push('-c', 'approval_policy=never', '-c', 'windows.sandbox=unelevated');
+      // The time zone and the user name in these made smaller models ignore the language of the case.
+      common.push('-c', 'include_environment_context=false', '-c', 'skills.include_instructions=false');
       // `resume` has no -s, so the sandbox is set again through -c.
       const args = sessionId
         ? ['exec', 'resume', ...common, '-c', 'sandbox_mode=read-only', sessionId, '-']
-        : ['exec', ...common, '-s', 'read-only', '-C', cwd, '-'];
+        : ['exec', ...common, '--no-subagents', '-s', 'read-only', '-C', cwd, '-'];
 
       const texts = [];
       const activity = [];

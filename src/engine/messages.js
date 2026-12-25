@@ -1,5 +1,8 @@
 // Builds every text the app sends. What is built here is exactly what "View raw" shows.
 
+// Short on purpose: in real tests a longer rule made smaller models pick random languages.
+const LANGUAGE = 'Reply in the same language as the case.';
+
 export const otherSide = (side) => (side === 'A' ? 'B' : 'A');
 
 const WHO = { A: 'side A', B: 'side B', judge: 'the judge', user: 'the user' };
@@ -57,7 +60,7 @@ function standing(s, known) {
 export function openingText(s, side) {
   const steps = s.messages.filter((m) => m.from === 'user');
   const extra = steps.length ? `\n\nThe user added:\n${steps.map((m) => `"""\n${m.text}\n"""`).join('\n')}` : '';
-  return `You are side ${side}.\n\n${caseText(s)}${extra}\n\nThis is your opening. You have not seen the other side. Give your position and your own proposal, without an <output>. End with the court block.`;
+  return `You are side ${side}.\n\n${caseText(s)}${extra}\n\nThis is your opening. You have not seen the other side. Give your position and your own proposal, without an <output>. End with the court block.\n\n${LANGUAGE}`;
 }
 
 /** Messages this side has not received yet. */
@@ -77,7 +80,7 @@ export function turnText(s, side, key) {
   if (unseen.some((m) => m.from === 'judge')) parts.push('The judge spoke. Follow the rulings and answer every problem the judge raised. Earlier approvals no longer count.');
   // The full output is repeated only when a version older than the latest is back in play.
   parts.push(standing(s, (o) => o.v === s.outputs.length));
-  parts.push(`It is your turn, side ${side}. Answer the other side, include your updated proposal, and end with the court block.`);
+  parts.push(`It is your turn, side ${side}. Answer the other side, include your updated proposal, and end with the court block. ${LANGUAGE}`);
   return parts.join('\n\n');
 }
 
@@ -93,12 +96,12 @@ export function recordText(s, key) {
 }
 
 export function reviewText(s, key) {
-  return `Mode: review\n\n${caseText(s)}\n\n${keyNote(key)}\n\nThe record:\n\n${recordText(s, key)}\n\nEnd of the record.\n\n${standing(s, () => true)}\n\nBoth sides approved v${s.current}. Check whether the agreement was honest and end with the review block.`;
+  return `Mode: review\n\n${caseText(s)}\n\n${keyNote(key)}\n\nThe record:\n\n${recordText(s, key)}\n\nEnd of the record.\n\n${standing(s, () => true)}\n\nBoth sides approved v${s.current}. Check whether the agreement was honest and end with the review block. ${LANGUAGE}`;
 }
 
 export function tiebreakText(s, key) {
   const versions = s.outputs.map((o) => `v${o.v} (side ${o.author}, message ${o.message})`).join(', ') || 'none';
-  return `Mode: tiebreak\n\n${caseText(s)}\n\n${keyNote(key)}\n\nThe record:\n\n${recordText(s, key)}\n\nEnd of the record.\n\nOutput versions: ${versions}\n${standing(s, () => true)}\n\nThe sides are stuck. Rule on every open objection and end with the tiebreak block.`;
+  return `Mode: tiebreak\n\n${caseText(s)}\n\n${keyNote(key)}\n\nThe record:\n\n${recordText(s, key)}\n\nEnd of the record.\n\nOutput versions: ${versions}\n${standing(s, () => true)}\n\nThe sides are stuck. Rule on every open objection and end with the tiebreak block. ${LANGUAGE}`;
 }
 
 export function blockRequest(problem) {
