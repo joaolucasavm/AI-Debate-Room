@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'">
+<title>AI Debate Room</title>
+<link rel="stylesheet" href="themes.css">
+<script type="module" src="app.js"></script>
+</head>
+<body class="cream">
+<div class="floor"></div>
+
+<div class="corner">
+  <button class="icon" id="homeButton" hidden data-t="home"></button>
+  <button class="icon" id="themeButton"></button>
+  <button class="icon" id="muteButton"></button>
+  <button class="icon" id="settingsButton" data-t="settings"></button>
+</div>
+
+<main id="home" hidden>
+  <h1 data-t="appTitle"></h1>
+  <div class="seats" id="seats"></div>
+  <section class="case">
+    <label for="caseText" data-t="caseLabel"></label>
+    <textarea id="caseText" rows="4" data-hint="caseHint"></textarea>
+    <div class="sources"><button id="addFolder" data-t="addFolder"></button><button id="addFiles" data-t="addFiles"></button><span id="sourceList"></span></div>
+    <p class="problem" id="startProblem" role="alert"></p>
+    <div class="go"><button class="main" id="startButton" data-t="start"></button><button id="pastButton" data-t="past"></button></div>
+  </section>
+</main>
+
+<main id="room" hidden>
+  <div class="side" id="sideA"></div>
+  <section class="panel">
+    <div class="judge" id="judge">
+      <div class="lean"><img class="body" src="../../assets/judge/body.png" alt=""><img class="body blink" src="../../assets/judge/body-blink.png" alt=""></div>
+      <img src="../../assets/judge/bench.png" alt="">
+      <div class="lean"><img class="arm" src="../../assets/judge/arm.png" alt="The judge"></div>
+      <div class="impact" id="impact"></div>
+      <div class="balloon" id="judgeBalloon" role="status"></div>
+    </div>
+    <div class="talk" id="talk" tabindex="0"></div>
+    <form class="bar" id="bar">
+      <textarea id="stepIn" rows="1" aria-label="Step in"></textarea>
+      <button class="main" id="sendButton" type="submit" data-t="send"></button>
+      <button type="button" id="pauseButton" data-t="pause"></button>
+      <button type="button" id="stopButton" data-t="stop"></button>
+    </form>
+    <div class="bar" id="closedBar" hidden><button class="main" id="viewVerdict" data-t="viewVerdict"></button><button id="againButton" data-t="newDebate"></button></div>
+  </section>
+  <div class="side" id="sideB"></div>
+  <div class="flash" id="flash"></div>
+  <div class="stamp" id="stamp" role="status" hidden><strong></strong><span></span></div>
+  <div class="shade" id="shade" hidden></div>
+  <section class="verdict" id="verdict" role="dialog" aria-labelledby="verdictTitle" hidden>
+    <h2 id="verdictTitle"></h2>
+    <div class="scroll"><div class="warning" id="verdictWarning" hidden></div><div class="md" id="verdictText"></div></div>
+    <div class="buttons"><button class="main" id="copyButton" data-t="copy"></button><button id="saveButton" data-t="saveFile"></button><button id="viewDebate" data-t="viewDebate"></button><button id="newButton" data-t="newDebate"></button></div>
+  </section>
+</main>
+
+<dialog id="settingsDialog"><h2 data-t="settings"></h2><div id="settingsBody" class="scroll"></div><div class="buttons"><button class="main" data-close data-t="done"></button></div></dialog>
+<dialog id="pastDialog"><h2 data-t="past"></h2><div id="pastBody" class="scroll"></div><div class="buttons"><button class="main" data-close data-t="close"></button></div></dialog>
+<dialog id="rawDialog" class="wide"><h2 id="rawTitle"></h2><div id="rawBody" class="scroll"></div><div class="buttons"><button class="main" data-close data-t="close"></button></div></dialog>
+<dialog id="geminiDialog">
+  <h2 data-t="geminiTitle"></h2>
+  <p data-t="geminiNotice1"></p>
+  <p data-t="geminiNotice2"></p>
+  <div class="buttons"><button id="geminiNo" data-t="cancel"></button><button class="main" id="geminiYes" data-t="geminiYes"></button></div>
+</dialog>
+</body>
+</html>
