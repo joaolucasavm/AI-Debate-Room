@@ -83,3 +83,7 @@ The result opens in **The Verdict**, ready to copy or save as Markdown. The full
 ## Trademarks
 
 This project is not affiliated with or endorsed by Anthropic, OpenAI or Google. Product names are used only to identify the tools it works with. The characters are original.
+
+## License
+
+[MIT](LICENSE). Made by [João Lucas](https://github.com/joaolucasavm).

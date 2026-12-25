@@ -85,3 +85,7 @@ Os detalhes estão em inglês:
 ## Marcas
 
 Este projeto não tem vínculo com a Anthropic, a OpenAI ou o Google, nem é endossado por elas. Os nomes dos produtos aparecem só para identificar as ferramentas usadas. Os personagens são originais.
+
+## Licença
+
+[MIT](LICENSE). Feito por [João Lucas](https://github.com/joaolucasavm).

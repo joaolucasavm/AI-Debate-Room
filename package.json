@@ -25,7 +25,7 @@
     "jsdom": "^29.1.1",
     "playwright-core": "^1.66.1"
   },
-  "author": "AI Debate Room",
+  "author": "João Lucas",
   "build": {
     "appId": "room.debate.ai",
     "productName": "AI Debate Room",
@@ -53,6 +53,6 @@
       "createDesktopShortcut": true
     }
   },
-  "license": "UNLICENSED",
+  "license": "MIT",
   "private": true
 }
