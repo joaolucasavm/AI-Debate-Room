@@ -54,5 +54,23 @@
     }
   },
   "license": "MIT",
-  "private": true
+  "private": true,
+  "homepage": "https://github.com/joaolucasavm/ai-debate-room#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joaolucasavm/ai-debate-room.git"
+  },
+  "bugs": "https://github.com/joaolucasavm/ai-debate-room/issues",
+  "keywords": [
+    "electron",
+    "ai",
+    "ai-agents",
+    "debate",
+    "claude",
+    "codex",
+    "gemini"
+  ],
+  "engines": {
+    "node": "^22.13.0 || >=24.0.0"
+  }
 }

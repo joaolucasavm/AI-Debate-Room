@@ -1,0 +1,24 @@
+# Changelog
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org).
+
+## [1.0.0] - 2026-12-25
+
+First version.
+
+### Added
+
+- Debates between Claude, GPT and Gemini, in any combination, with a separate judge
+- Blind openings, tracked objections, numbered results and double approval, enforced by the engine
+- Tiebreaks, and a final review with quotes checked against the record
+- Pause, stop, step in, and reopen past sessions
+- Subscription login or API key for each AI, with keys encrypted by Windows
+- Cream and Holo themes, animated characters and the gavel ending
+- Recorded demo that needs no account
+
+### Security
+
+- Source folders are never opened as an Antigravity workspace, because their hooks would run as commands
+- Codex ignores saved command rules, connected apps, plugins and hooks
+
+[1.0.0]: https://github.com/joaolucasavm/ai-debate-room

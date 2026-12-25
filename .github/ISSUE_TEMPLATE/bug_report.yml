@@ -1,0 +1,31 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: For security problems, use the Security tab instead. Remove private content before posting.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you saw and what you expected.
+    validations:
+      required: true
+  - type: dropdown
+    id: ai
+    attributes:
+      label: Which AI was involved?
+      multiple: true
+      options: [Claude, GPT, Gemini, None or not sure]
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Windows, Node.js and the CLI (for example, claude --version).
+  - type: textarea
+    id: details
+    attributes:
+      label: Text under Details
+      description: If the app showed a card with Details, paste it here.
+      render: text
