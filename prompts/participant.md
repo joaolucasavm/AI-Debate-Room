@@ -25,7 +25,7 @@ When the solution is ready, write the complete final text between `<output>` and
 
 When it fits the request, the output covers the decision, the reasons, the discarded alternatives and anything still in dispute.
 
-Always end with this block:
+Always end with this block, as the last thing in the message:
 
 ```court
 {"objections":[{"id":"A1","status":"open","text":"...","reason":""}],"approve":null}
@@ -33,5 +33,7 @@ Always end with this block:
 
 - `id`: your letter (A or B) and a number. Include your new objections and the ones whose status changed. Use an empty list if there are none.
 - `status`: `open`, `resolved` (the proposal changed) or `withdrawn` (you were wrong). The last two need a `reason`.
-- `approve`: the version number you approve, or `null`. Do not approve while one of your objections is open.
+- `approve`: the version number you approve, or `null`. Do not approve while one of your objections is open: writing an output counts as approving it, so close your own objections first. An approval stands until a new version appears, the user steps in, the judge speaks or you raise an objection.
 - Only the side that raised an objection can close it. If the judge rules on one, follow the ruling.
+- The app reads only the block. Agreeing in the text without it approves nothing. If the app refuses something, it says why and asks for the block again.
+- The app logs which tools you used and the judge sees that log, so say you checked something only if you did.
