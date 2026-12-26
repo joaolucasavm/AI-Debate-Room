@@ -9,8 +9,9 @@ const OFF = ['apps', 'plugins', 'remote_plugin', 'computer_use', 'browser_use', 
 // Codex reads files through shell commands in a read-only sandbox. Without sources it does not need them.
 const SHELL = ['shell_tool', 'unified_exec'];
 
+// The participant prompt forbids running commands, and Codex took that as forbidding its only way to read.
 // On Windows, PowerShell 5 garbles accents when its output is captured; `type` passes UTF-8 through untouched.
-const READING_NOTE = `App note for reading the sources: text files are UTF-8. Show them with \`cmd /c type '<path>'\` and search them with \`findstr /s /n\`. Get-Content breaks accented letters here.`;
+const READING_NOTE = `App note for reading the sources: here you read files through shell commands, in a read-only sandbox. Commands that only list, read or search the sources are allowed and expected; the rule against running commands is about everything else. Text files are UTF-8. Show them with \`cmd /c type '<path>'\` and search them with \`findstr /s /n\`. Get-Content breaks accented letters here.`;
 
 let known = null;
 async function offFlags(file, env, hasSources) {

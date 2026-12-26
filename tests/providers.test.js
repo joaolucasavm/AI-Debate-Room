@@ -94,6 +94,7 @@ test('codex: read-only sandbox on the first message and on resume', async () => 
     assert.ok(!c.args.some((a) => /danger|bypass|workspace-write/.test(a)));
   }
   assert.ok(one.stdin.startsWith('REGRAS') && one.stdin.endsWith(LONG));
+  assert.match(one.stdin, /Commands that only list, read or search the sources are allowed/, 'the prompt forbids commands, but Codex reads through them');
   assert.equal(first.sent, one.stdin, 'View raw shows exactly what was sent');
   assert.equal(two.stdin, LONG);
 });

@@ -2,6 +2,12 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org).
 
+## [1.0.2] - 2026-12-25
+
+### Fixed
+
+- Codex often refused to open the sources, because the rule against running commands also covered its only way to read files
+
 ## [1.0.1] - 2026-12-25
 
 ### Added

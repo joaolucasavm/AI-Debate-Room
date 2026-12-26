@@ -1,7 +1,7 @@
 {
   "name": "ai-debate-room",
   "productName": "AI Debate Room",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Two AIs debate a case. A robot judge checks that the agreement was honest.",
   "type": "module",
   "main": "src/app/main.js",
