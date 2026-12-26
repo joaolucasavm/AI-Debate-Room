@@ -13,6 +13,7 @@ Everything is in `%APPDATA%\AI Debate Room`. Paste that into the File Explorer a
 | `sessions\<id>\debate.json` | The full session: case, source paths, prompts, messages, what was sent, tools used |
 | `sessions\<id>\transcript.md` | The conversation, readable |
 | `sessions\<id>\verdict.md` | The result, once the debate closes |
+| `sessions\<id>\result\` | Files of the result, if the debate delivered any |
 | `sessions\<id>\workspace\` | The folder where the CLIs run, with copies of loose files you added |
 | `sessions\<id>\instructions-*.md`, `gemini-settings-*.json` | Files prepared for Claude and Gemini calls. No keys in them |
 | `prompts\` | Your editable copy of the prompts |
@@ -59,7 +60,7 @@ The app itself contacts no one else. It opens a link in your browser only when y
 - **Codex can read more than you added.** With sources, its sandbox stops writing but does not limit which files on the computer it can read. Without sources, its command tool is switched off.
 - **Reading plus web access is a risk.** A malicious file or web page could try to persuade an AI to put private text in a search or a link. The prompts say that sources are information, not instructions, but a prompt is not a wall.
 - **Source folders can carry traps.** Antigravity CLI 1.6.4 runs commands found in the `.agents` folder of any workspace, [even an untrusted one](https://github.com/google-antigravity/antigravity-cli/issues/1400). The app never opens your source folder as a workspace, and a test guards that. Even so, be careful with folders downloaded from strangers.
-- **The result is only text.** Read any code or command in a verdict before you run it.
+- **Files in a result were written by AIs.** The app creates them only inside the session's `result` folder, refuses names that would leave it, and never opens or runs them. Read any code, page or command before you open or run it.
 
 If a file must stay secret, the safest choice is to debate without sources, or on a computer or Windows account that does not have it.
 

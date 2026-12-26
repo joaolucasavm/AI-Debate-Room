@@ -94,7 +94,7 @@ npm run demo
 
 Real debates send real messages, so they spend your subscription quota or your API credit. The shortest possible debate takes five. Debates follow the language of your case; the buttons are always in English.
 
-The result opens in **The Verdict**, ready to copy or save as Markdown.
+The result opens in **The Verdict**, ready to copy or save as Markdown. If you ask for files, such as a web page, a CSV, a script or a PDF, the app creates them after the approval and shows the folder, with buttons to open it or save them elsewhere. Word, Excel and images are not supported.
 
 To build a normal Windows installer for yourself, run `npm run dist` and look in `dist/`. It is unsigned, so Windows may show a warning when you open it.
 
@@ -129,7 +129,7 @@ tests/            engine, adapters, sessions and the real window
 
 ## Good to know
 
-- **The AIs only read and search.** The app starts all three with file editing blocked. Limits on what they can *read* vary: Codex, when you add sources, can read outside the folder you chose. See [Privacy and security](docs/PRIVACY-AND-SECURITY.md).
+- **The AIs only read and search.** The app starts all three with file editing blocked. Files in a result are created by the app, in the session's own folder. Limits on what they can *read* vary: Codex, when you add sources, can read outside the folder you chose. See [Privacy and security](docs/PRIVACY-AND-SECURITY.md).
 - **Your case and sources go to the companies behind the AIs you pick.**
 - **Gemini by subscription has a catch.** Google's team has given contradictory answers about using that login inside other apps, and some mention account suspension. The app shows a notice first. An API key avoids the doubt.
 - **Tested on** Windows 11 with Claude Code 2.1.358, Codex CLI 0.180.0 and Antigravity CLI 1.6.4, by subscription login. API key mode has automated tests with fake CLIs, but no real run yet.

@@ -2,6 +2,7 @@ import { T } from './strings.js';
 import { md } from './md.js';
 import { splitBlock, findOutput } from '../engine/court-block.js';
 import { deliveredText } from '../engine/messages.js';
+import { readableOutput } from '../engine/files.js';
 import { el, createCharacter, showBalloon, blinkLoop } from './cast.js';
 import { lightHit, restArm, runEnding, showVerdict, hideVerdict } from './ending.js';
 
@@ -263,7 +264,7 @@ function messageBox(m) {
     const after = body.slice(from + output.length).replace(/^\s*<\/output>/, '').trim();
     if (before) text.append(markdownBlock(before));
     const frame = el('div', 'output');
-    frame.append(el('span', 'tag', m.version ? T.outputVersion(m.version) : T.outputPlain), markdownBlock(output));
+    frame.append(el('span', 'tag', m.version ? T.outputVersion(m.version) : T.outputPlain), markdownBlock(readableOutput(output)));
     text.append(frame);
     if (after) text.append(markdownBlock(after));
   } else if (body) text.append(markdownBlock(body));

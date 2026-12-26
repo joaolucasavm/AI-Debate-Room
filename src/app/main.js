@@ -1,5 +1,5 @@
 import { app, BrowserWindow, ipcMain, dialog, shell, clipboard, Menu } from 'electron';
-import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Debate, newDebate } from '../engine/debate.js';
@@ -8,6 +8,7 @@ import { createFake } from '../providers/fake.js';
 import { killAll } from '../providers/spawn.js';
 import { createKeys } from './keys.js';
 import { createSessions } from './sessions.js';
+import { deliver, copyAll, copyOne } from './delivery.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const demoArg = process.argv.find((a) => a === '--demo' || a.startsWith('--demo='));
@@ -66,6 +67,31 @@ function provider(ai) {
 
 const safely = async (job) => { try { return { ok: true, ...(await job()) }; } catch (e) { return { ok: false, kind: e.kind ?? 'error', message: e.message }; } };
 
+// ---- The files of the result ----
+
+/** Prints a page in a hidden window that has no scripts, no network and no permissions. */
+async function toPdf(html) {
+  const page = file(`pdf-${process.pid}.html`);
+  const hidden = new BrowserWindow({ show: false, webPreferences: { javascript: false, sandbox: true, contextIsolation: true, nodeIntegration: false } });
+  try {
+    writeFileSync(page, html, 'utf8');
+    await hidden.loadFile(page);
+    return await hidden.webContents.printToPDF({ pageSize: 'A4', printBackground: true, margins: { top: 0.8, bottom: 0.8, left: 0.8, right: 0.8 } });
+  } finally {
+    hidden.destroy();
+    rmSync(page, { force: true });
+  }
+}
+
+const resultFolder = (s) => path.join(sessions.dirOf(s.id), 'result');
+let delivering = Promise.resolve([]);
+/** One at a time, so the screen can ask while the files are still being written. */
+function deliverFiles(s) {
+  if (!s?.result) return Promise.resolve([]);
+  delivering = delivering.catch(() => {}).then(() => deliver(resultFolder(s), s.result.output, { toPdf }));
+  return delivering;
+}
+
 // ---- The current debate ----
 
 let win = null;
@@ -77,7 +103,7 @@ function attach(state, reopened) {
   const fakes = {};
   debate = new Debate(state, {
     reopened,
-    save: (s) => sessions.save(s),
+    save: (s) => { sessions.save(s); if (s.result) deliverFiles(s).catch(() => {}); },
     emit: (event) => tell({ session: state.id, ...event }),
     random: demo ? () => 0 : Math.random,
     call: ({ who, signal, ...rest }) => {
@@ -173,6 +199,27 @@ const api = {
     writeFileSync(r.filePath, sessions.verdictMarkdown(debate.s), 'utf8');
     return true;
   },
+  files: () => safely(async () => ({ folder: resultFolder(debate.s), files: await deliverFiles(debate.s) })),
+  openResult: () => safely(async () => {
+    const problem = await shell.openPath(resultFolder(debate.s));
+    if (problem) throw fail('error', problem);
+    return {};
+  }),
+  saveFile: (index) => safely(async () => {
+    const found = (await deliverFiles(debate.s))[index];
+    if (!found || found.error) throw fail('error', found?.error ?? 'The file was not found.');
+    const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('downloads'), path.basename(found.path)) });
+    if (r.canceled) return { saved: null };
+    copyOne(found.path, r.filePath);
+    return { saved: r.filePath };
+  }),
+  saveAllFiles: () => safely(async () => {
+    const { s } = debate;
+    await deliverFiles(s);
+    const r = await dialog.showOpenDialog(win, { defaultPath: app.getPath('downloads'), properties: ['openDirectory', 'createDirectory'] });
+    if (r.canceled) return { saved: null };
+    return { saved: copyAll(resultFolder(s), r.filePaths[0], s.id) };
+  }),
   openPrompts: () => shell.openPath(file('prompts')),
   restorePrompts: () => copyPrompts(true),
 };

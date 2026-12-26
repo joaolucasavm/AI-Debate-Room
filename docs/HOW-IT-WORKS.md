@@ -69,6 +69,16 @@ The judge ends with one of these:
 
 The first is for a review, where `verdict` is `approved` or `remanded`. The second is for a tiebreak, where `ruling` is `sustained` or `overruled`. `prefer_output` picks a version. It is required when versions exist and no objection is open.
 
+An output can carry files, each between tags on their own lines:
+
+```
+<file name="site/index.html">
+full content
+</file>
+```
+
+Files are part of the version, so both sides approve them and the judge reads them. If a name is unsafe, a tag is broken or a format is not text, the app refuses the whole output, creates no version and tells both sides why. A `.pdf` is written in Markdown and converted by the app. The rules are in [`src/engine/files.js`](../src/engine/files.js). When the debate closes, [`src/app/delivery.js`](../src/app/delivery.js) creates the files in the session's `result` folder. It never replaces a file that is already there.
+
 The parser is in [`src/engine/court-block.js`](../src/engine/court-block.js). In the room, the block appears as a readable card. **View raw** shows it as written, along with what the app sent, the tools used, and any correction.
 
 ## The judge
@@ -92,7 +102,7 @@ The app calls the sides "A" and "B" and does not tell the judge which AI is whic
 
 Each side keeps its own conversation inside its CLI. The app sends only what that side has not seen yet, never the full history again. That is where the tokens are saved.
 
-- **First message to a side:** the participant prompt, its letter, the case, and the list of sources. Claude gets the prompt as a system prompt on every call. Codex and Gemini get it once, at the top of the first message.
+- **First message to a side:** the participant prompt, its letter, the case, the list of sources, and how to deliver files. Claude gets the prompt as a system prompt on every call. Codex and Gemini get it once, at the top of the first message.
 - **Later messages:** unseen messages in full, your interventions, rulings, who approved what, and the open objections. The full result is repeated only when an older version is back in play.
 - **The judge:** the whole record, but only when it is called.
 
@@ -104,9 +114,9 @@ Electron and plain JavaScript, with no interface framework.
 
 ```
 prompts/          participant.md and judge.md
-src/engine/       the rules: debate.js, court-block.js, messages.js
+src/engine/       the rules: debate.js, court-block.js, messages.js, files.js
 src/providers/    one adapter per CLI, a recorded AI for the demo, and spawn.js
-src/app/          Electron main process, sessions, encrypted keys
+src/app/          Electron main process, sessions, created files, encrypted keys
 src/ui/           home, room, ending, settings, themes and every text (strings.js)
 scripts/check.js  real connection test
 tests/            engine, adapters, sessions, app window, recordings
@@ -154,10 +164,11 @@ The characters are Spark (Claude), Boombox (GPT) and Sprout (Gemini).
 
 | Command | What it does | Spends quota |
 |---|---|---|
-| `npm test` | Engine, adapters with fake CLIs, and sessions | No |
+| `npm test` | Engine, adapters with fake CLIs, sessions and files | No |
 | `npm run test:app` | Opens the real window with recorded debates | No |
 | `npm run demo` | Plays a recorded debate | No |
 | `npx electron . --demo=demo-pt` | Plays a recording in Portuguese | No |
+| `npx electron . --demo=files` | Plays a recording that delivers three files | No |
 | `npx electron . --demo=reservations` | Plays a recording with a tiebreak and reservations | No |
 | `npm run check -- claude` | Real messages to one AI. See [Connections](CONNECTIONS.md#test-a-connection) | **Yes** |
 

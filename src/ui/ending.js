@@ -2,6 +2,8 @@
 
 import { T } from './strings.js';
 import { md } from './md.js';
+import { el } from './cast.js';
+import { filesOf, readableOutput } from '../engine/files.js';
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -86,7 +88,8 @@ export async function runEnding(state, { judgeSays, celebrate }) {
 export function showVerdict(state, animated) {
   const { output, reservations } = state.result;
   $('verdictTitle').textContent = T.verdict;
-  $('verdictText').innerHTML = md(output);
+  $('verdictText').innerHTML = md(readableOutput(output));
+  drawFiles(output);
   const warning = $('verdictWarning');
   warning.hidden = !reservations;
   warning.replaceChildren();
@@ -111,6 +114,42 @@ export function showVerdict(state, animated) {
     $('shade').animate([{ opacity: 0 }, { opacity: 0.55 }], { duration: 300 });
     if (!calm()) $('verdict').animate([{ transform: 'scale(.05)', opacity: 0 }, { transform: 'scale(1.03)', opacity: 1, offset: 0.75 }, { transform: 'scale(1)' }], { duration: 460, easing: 'cubic-bezier(.2,.8,.3,1)' });
   }
+}
+
+/** The list of created files, with where they are and the ways to take them. */
+async function drawFiles(output) {
+  const box = $('verdictFiles');
+  box.hidden = !filesOf(output).length;
+  box.replaceChildren();
+  if (box.hidden) return;
+  const content = el('div');
+  box.append(content);
+  content.append(el('strong', '', T.filesTitle), el('p', '', T.filesCreating));
+  const r = await window.court.files();
+  if (!content.isConnected) return; // another verdict was opened meanwhile
+  const note = el('p', 'note');
+  note.setAttribute('role', 'status');
+  const button = (label, job) => {
+    const b = el('button', '', label);
+    b.addEventListener('click', async () => {
+      const done = await job();
+      if (!done.ok) note.textContent = done.message;
+      else if (done.saved) note.textContent = T.savedTo(done.saved);
+    });
+    return b;
+  };
+  if (!r.ok) { content.replaceChildren(el('strong', '', T.filesTitle), el('p', '', T.fileFailed(r.message))); return; }
+  const list = el('ul');
+  r.files.forEach((f, i) => {
+    const item = el('li');
+    item.append(el('span', 'file', f.name), f.error ? el('span', 'failed', T.fileFailed(f.error)) : button(T.saveOne, () => window.court.saveFile(i)));
+    list.append(item);
+  });
+  const buttons = el('div', 'buttons');
+  const made = r.files.filter((f) => !f.error).length;
+  if (made) buttons.append(button(T.openFolder, () => window.court.openResult()));
+  if (made > 1) buttons.append(button(T.saveAll, () => window.court.saveAllFiles()));
+  content.replaceChildren(el('strong', '', T.filesTitle), list, el('p', '', T.filesFolder), el('p', 'path', r.folder), buttons, note);
 }
 
 export function hideVerdict() {

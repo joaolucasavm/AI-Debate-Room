@@ -355,3 +355,14 @@ test('court block parsing is strict', () => {
   assert.ok(findOutput('<output>\nunfinished').error);
   assert.equal(normalizeQuote('**let us**  _finish_ [now](http://x.y)'), normalizeQuote('let us finish now'));
 });
+
+test('refused files create no version, and the author is told why', async () => {
+  const files = (name) => out(`<file name="${name}">\nhi\n</file>`);
+  const r = room({ A: [say('hi'), say(files('../x.txt')), say(files('x.txt'))], B: [say('hi'), say('Send it again.'), say('Complete, because it has what was asked.', [], 1)], judge: [approved] });
+  await r.debate.start();
+  assert.equal(r.s.phase, 'closed');
+  assert.equal(r.s.outputs.length, 1);
+  assert.match(r.sent('A')[2], /App note about your message \d+: The files in the <output> were refused/);
+  assert.match(r.sent('A')[0], /<file name=/);
+  assert.match(r.sent('judge')[0], /do not exist yet/);
+});

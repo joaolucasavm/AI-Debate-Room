@@ -108,6 +108,15 @@ export const T = {
   savedFile: 'Saved',
   saveFile: 'Save as .md',
 
+  filesTitle: 'Files',
+  filesCreating: 'Creating the files...',
+  filesFolder: 'Created in:',
+  openFolder: 'Open folder',
+  saveOne: 'Save as...',
+  saveAll: 'Save all to...',
+  savedTo: (where) => `Saved to ${where}`,
+  fileFailed: (why) => `Could not be created: ${why}`,
+
   // Home, settings and dialogs
   testHint: 'Sends one short real message',
   themeTitle: 'Theme',

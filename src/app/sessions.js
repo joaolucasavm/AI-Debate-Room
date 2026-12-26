@@ -1,8 +1,9 @@
-// One folder per session: debate.json, transcript.md, verdict.md and workspace/ (where the CLIs run).
+// One folder per session: debate.json, transcript.md, verdict.md, result/ (files of the result) and workspace/ (where the CLIs run).
 
 import { mkdirSync, readFileSync, writeFileSync, renameSync, readdirSync, copyFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { deliveredText } from '../engine/messages.js';
+import { readableOutput } from '../engine/files.js';
 
 const ID = /^[\w-]+$/;
 
@@ -21,7 +22,8 @@ export function createSessions(root, nameOf) {
 
   function verdictMarkdown(s) {
     if (!s.result) return '';
-    const { reservations, output } = s.result;
+    const { reservations } = s.result;
+    const output = readableOutput(s.result.output);
     if (!reservations) return `${output}\n`;
     const list = (reservations.quotes ?? []).map((q) => `> - Message ${q.message}: "${q.quote.replace(/\s+/g, ' ')}" ${q.problem.replace(/\s+/g, ' ')}`);
     return [`> **With reservations.** ${reservations.summary.replace(/\s+/g, ' ')}`, ...(list.length ? ['>', ...list] : []), '', output, ''].join('\n');

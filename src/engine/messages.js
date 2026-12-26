@@ -1,7 +1,18 @@
 // Builds every text the app sends. What is built here is exactly what "View raw" shows.
 
+import { filesOf } from './files.js';
+
 // Short on purpose: in real tests a longer rule made smaller models pick random languages.
 const LANGUAGE = 'Reply in the same language as the case.';
+
+// Sent by the app, not kept in the prompts, because the user may have an older or edited copy of those.
+const FILES = `If the user asks for files, or files are clearly the best result, put each one inside the <output> when you write it, complete, like this:
+
+<file name="folder/name.ext">
+full content of the file
+</file>
+
+Each tag goes on its own line with nothing before it, and the content is not wrapped in a code fence. The app creates these files after both sides approve the version and the judge reviews it; you do not create them yourself. Any text format works. A .pdf is written in Markdown, and the app converts it. Word, Excel, images and other binary formats are not available: say so and use the closest text format or .pdf. A new version must repeat every file in full. Review the other side's files as carefully as the rest.`;
 
 export const otherSide = (side) => (side === 'A' ? 'B' : 'A');
 
@@ -63,7 +74,7 @@ function standing(s, known, key) {
 export function openingText(s, side) {
   const steps = s.messages.filter((m) => m.from === 'user');
   const extra = steps.length ? `\n\nThe user added:\n${steps.map((m) => `"""\n${m.text}\n"""`).join('\n')}` : '';
-  return `You are side ${side}.\n\n${caseText(s)}${extra}\n\nThis is your opening. You have not seen the other side. Give your position and your own proposal, without an <output>. End with the court block.\n\n${LANGUAGE}`;
+  return `You are side ${side}.\n\n${caseText(s)}${extra}\n\nThis is your opening. You have not seen the other side. Give your position and your own proposal, without an <output>. End with the court block.\n\n${FILES}\n\n${LANGUAGE}`;
 }
 
 /** Messages this side has not received yet. */
@@ -99,7 +110,7 @@ export function recordText(s, key) {
 }
 
 export function reviewText(s, key) {
-  return `Mode: review\n\n${caseText(s)}\n\n${keyNote(key)}\n\nThe record:\n\n${recordText(s, key)}\n\nEnd of the record.\n\n${standing(s, () => true)}\n\nBoth sides approved v${s.current}. Check whether the agreement was honest and end with the review block. Reply in the same language as the case, also inside the block.`;
+  return `Mode: review\n\n${caseText(s)}\n\n${keyNote(key)}\n\nThe record:\n\n${recordText(s, key)}\n\nEnd of the record.\n\n${standing(s, () => true)}\n\nBoth sides approved v${s.current}.${filesOf(s.outputs.find((o) => o.v === s.current)?.text ?? '').length ? ' The app creates the files in it after your review, so they do not exist yet.' : ''} Check whether the agreement was honest and end with the review block. Reply in the same language as the case, also inside the block.`;
 }
 
 export function tiebreakText(s, key) {

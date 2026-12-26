@@ -2,6 +2,14 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org).
 
+## [1.1.0] - 2026-12-25
+
+### Added
+
+- Debates can deliver files. Both sides approve them as part of the result, the judge reviews them, and the app creates them
+- **The Verdict** lists the files and shows their folder, with **Open folder**, **Save as...** and **Save all to...**
+- Any text format, plus PDF
+
 ## [1.0.2] - 2026-12-25
 
 ### Fixed

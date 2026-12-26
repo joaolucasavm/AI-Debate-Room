@@ -1,6 +1,8 @@
 // Reads and validates the ```court block and the <output> of a message.
 // Nothing here guesses: a missing or invalid block is an error, never an approval.
 
+import { insideFile, splitFiles } from './files.js';
+
 const STATUSES = ['open', 'resolved', 'withdrawn'];
 
 /** Splits a message into its free text and the court block that must end it. */
@@ -22,7 +24,7 @@ export function splitBlock(text) {
 
 /** Finds the text between <output> and </output>. Tags only count at the start of a line. */
 export function findOutput(body) {
-  const opens = [...body.matchAll(/^[ \t]*<output>/gm)];
+  const opens = [...body.matchAll(/^[ \t]*<output>/gm)].filter((o) => !insideFile(body, o.index));
   if (!opens.length) return { output: null, body, error: null };
   const open = opens[opens.length - 1];
   const from = open.index + open[0].length;
@@ -30,6 +32,8 @@ export function findOutput(body) {
   if (end < from) return { output: null, body, error: 'The <output> tag was never closed.' };
   const output = body.slice(from, end).trim();
   if (!output) return { output: null, body, error: 'The <output> was empty.' };
+  const { error } = splitFiles(output);
+  if (error) return { output: null, body, error: `The files in the <output> were refused: ${error}` };
   return { output, body, error: null };
 }
 

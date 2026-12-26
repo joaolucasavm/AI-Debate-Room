@@ -96,7 +96,7 @@ Essa gravação está em português, e `npm run demo` mostra outra em inglês.
 
 Um debate real envia mensagens de verdade, então gasta a cota da sua assinatura ou o crédito da sua API. O debate mais curto possível usa cinco mensagens. O debate segue o idioma do caso, e os botões ficam sempre em inglês.
 
-O resultado abre na janela **The Verdict**, pronto para copiar ou salvar em Markdown.
+O resultado abre na janela **The Verdict**, pronto para copiar ou salvar em Markdown. Se você pedir arquivos, como uma página, um CSV, um script ou um PDF, o app cria todos depois da aprovação e mostra a pasta, com botões para abrir ou salvar em outro lugar. Word, Excel e imagens não são suportados.
 
 Para gerar um instalador comum de Windows para você, rode `npm run dist` e procure na pasta `dist/`. Ele não tem assinatura digital, então o Windows pode mostrar um aviso ao abrir.
 
@@ -131,7 +131,7 @@ tests/            motor, adaptadores, sessões e a janela de verdade
 
 ## Bom saber
 
-- **As IAs só leem e pesquisam.** O app abre as três com a edição de arquivos bloqueada. Já o que elas conseguem *ler* varia: quando você adiciona fontes, o Codex pode ler fora da pasta escolhida. Veja [Privacy and security](docs/PRIVACY-AND-SECURITY.md).
+- **As IAs só leem e pesquisam.** O app abre as três com a edição de arquivos bloqueada. Quem cria os arquivos do resultado é o app, na pasta da própria sessão. Já o que elas conseguem *ler* varia: quando você adiciona fontes, o Codex pode ler fora da pasta escolhida. Veja [Privacy and security](docs/PRIVACY-AND-SECURITY.md).
 - **Seu caso e suas fontes vão para as empresas das IAs que você escolher.**
 - **Gemini por assinatura tem um porém.** A equipe do Google já deu respostas contraditórias sobre usar esse login dentro de outros apps, e algumas falam em suspensão da conta. O app mostra um aviso antes. Com chave de API, essa dúvida não existe.
 - **Testado** no Windows 11 com Claude Code 2.1.358, Codex CLI 0.180.0 e Antigravity CLI 1.6.4, com login de assinatura. O modo de chave de API tem testes automáticos com CLIs simulados, mas ainda não passou por um uso real.

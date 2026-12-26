@@ -9,13 +9,13 @@ import { _electron } from 'playwright-core';
 const root = path.join(import.meta.dirname, '..');
 const exe = path.join(root, 'node_modules', 'electron', 'dist', 'electron.exe');
 
-async function open(t, args, { dir = mkdtempSync(path.join(os.tmpdir(), 'debate app ')), settings } = {}) {
+async function open(t, args, { dir = mkdtempSync(path.join(os.tmpdir(), 'debate app ção ')), settings } = {}) {
   if (settings) writeFileSync(path.join(dir, 'settings.json'), JSON.stringify(settings));
   // Without the user's PATH no real CLI can be found, so nothing here can spend quota.
   const env = { ...process.env, DEBATE_USER_DATA: dir, PATH: path.join(process.env.SystemRoot, 'System32') };
   delete env.Path;
   delete env.ELECTRON_RUN_AS_NODE;
-  const app = await _electron.launch({ executablePath: exe, args: ['--mute-audio', root, ...args], env });
+  const app = await _electron.launch({ executablePath: exe, args: ['--mute-audio', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', root, ...args], env });
   const page = await app.firstWindow();
   page.setDefaultTimeout(25000);
   const problems = [];
@@ -92,5 +92,37 @@ test('settings: themes, encrypted keys, missing CLIs explained', async (t) => {
   assert.ok(!back.includes(key) && JSON.parse(back).ais.claude.hasKey);
   assert.equal(await page.evaluate(() => typeof window.require), 'undefined');
   for (const f of readdirSync(dir).filter((x) => x.endsWith('.json'))) assert.ok(!readFileSync(path.join(dir, f), 'utf8').includes(key), f);
+  assert.deepEqual(problems, []);
+});
+
+test('a debate delivers files: created, listed, opened and saved elsewhere', async (t) => {
+  const { app, page, dir, problems } = await open(t, ['--demo=files']);
+  await page.waitForSelector('#verdictFiles li button', { timeout: 60000 });
+  assert.deepEqual(await page.locator('#verdictFiles .file').allTextContents(), ['site/index.html', 'preços.csv', 'resumo.pdf']);
+  const folder = await page.textContent('#verdictFiles .path');
+  assert.ok(folder.startsWith(dir));
+  assert.match(readFileSync(path.join(folder, 'site', 'index.html'), 'utf8'), /^<!doctype html>[\s\S]*<output>\n0,80\n<\/output>\n<\/html>\n$/);
+  assert.equal(readFileSync(path.join(folder, 'preços.csv'), 'utf8'), 'produto;preço\npão francês;0,80\n');
+  const pdf = readFileSync(path.join(folder, 'resumo.pdf'));
+  assert.ok(pdf.subarray(0, 5).toString() === '%PDF-' && pdf.length > 5000);
+  if (process.env.KEEP_PDF) writeFileSync(process.env.KEEP_PDF, pdf);
+  assert.deepEqual(readdirSync(dir).filter((f) => f.startsWith('pdf-')), []);
+
+  const one = path.join(dir, 'cópia.csv');
+  await app.evaluate(({ dialog, shell }, [file, into]) => {
+    dialog.showSaveDialog = async () => ({ canceled: false, filePath: file });
+    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [into] });
+    shell.openPath = async (p) => { globalThis.opened = p; return ''; };
+  }, [one, dir]);
+  await page.locator('#verdictFiles li button').nth(1).click();
+  await page.waitForFunction(() => document.querySelector('#verdictFiles .note').textContent.includes('cópia.csv'));
+  assert.match(readFileSync(one, 'utf8'), /pão francês/);
+  await page.click('#verdictFiles .buttons button:nth-child(2)');
+  await page.waitForFunction(() => document.querySelector('#verdictFiles .note').textContent.includes('debate-'));
+  const copy = readdirSync(dir).find((f) => f.startsWith('debate-'));
+  assert.deepEqual(readdirSync(path.join(dir, copy)).sort(), ['preços.csv', 'resumo.pdf', 'site']);
+  await page.click('#verdictFiles .buttons button:nth-child(1)');
+  assert.equal(await app.evaluate(() => globalThis.opened), folder);
+  if (process.env.KEEP_SHOT) await page.screenshot({ path: process.env.KEEP_SHOT });
   assert.deepEqual(problems, []);
 });
